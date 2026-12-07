@@ -1,0 +1,14 @@
+# Build output
+*.exe
+*.o
+*.obj
+*.out
+build/
+bin/
+obj/
+
+# IDE
+.vscode/
+.idea/
+*.layout
+*.depend
