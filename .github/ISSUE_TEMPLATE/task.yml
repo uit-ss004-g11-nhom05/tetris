@@ -1,0 +1,18 @@
+name: Công việc
+description: Việc không phải code (báo cáo, slide, công cụ, nộp bài)
+type: Task
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Mô tả
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Tiêu chí hoàn thành
+      value: |
+        - [ ] 
+    validations:
+      required: true
