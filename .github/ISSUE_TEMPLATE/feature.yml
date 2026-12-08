@@ -1,0 +1,24 @@
+name: Tính năng
+description: Đề xuất hoặc giao một tính năng cho game
+type: Feature
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Mô tả
+      description: Tính năng này làm gì, người chơi thấy gì?
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Tiêu chí hoàn thành
+      value: |
+        - [ ] 
+    validations:
+      required: true
+  - type: input
+    id: branch
+    attributes:
+      label: Branch gợi ý
+      placeholder: feature/<số issue>-<mô-tả>

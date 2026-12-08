@@ -20,6 +20,8 @@ Phím: `a` trái, `d` phải, `x` rơi nhanh, `q` thoát.
 3. Mở Pull Request vào `main`, cần ít nhất 1 người duyệt rồi mới merge.
 4. `main` được bảo vệ: không push thẳng, không force push.
 
+Chi tiết xem [CONTRIBUTING.md](CONTRIBUTING.md). Quản lý công việc trên [GitHub Projects](https://github.com/orgs/uit-ss004-g11-nhom05/projects/1).
+
 ## Phân công tuần 2 (gợi ý của giảng viên)
 
 | Việc | Branch gợi ý |
