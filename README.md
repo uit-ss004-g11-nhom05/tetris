@@ -15,7 +15,7 @@ Phím: `a` trái, `d` phải, `x` rơi nhanh, `q` thoát.
 
 ## Quy trình làm việc
 
-1. Mỗi việc một branch tách từ `main`, đặt tên `feature/<việc>` (vd. `feature/remove-line`).
+1. Mỗi việc một branch tách từ `main`, đặt tên `<loại>/<số issue>-<mô-tả-ngắn>` (vd. `feature/remove-line`).
 2. Commit nhỏ, message rõ ràng; ai làm phần nào thì tự commit phần đó.
 3. Mở Pull Request vào `main`, cần ít nhất 1 người duyệt rồi mới merge.
 4. `main` được bảo vệ: không push thẳng, không force push.
