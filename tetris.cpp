@@ -1,5 +1,7 @@
 #include <iostream>
 #include <conio.h>
+#include <thread>
+#include <chrono>
 
 using namespace std;
 #define H 20
@@ -165,7 +167,7 @@ int main()
         }
         block2Board();
         draw();
-        _sleep(500);
+        this_thread::sleep_for(chrono::milliseconds(500));
     }
     return 0;
 }
