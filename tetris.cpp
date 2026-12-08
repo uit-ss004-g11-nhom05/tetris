@@ -1,5 +1,7 @@
 #include <iostream>
 #include <conio.h>
+#include <thread>
+#include <chrono>
 
 using namespace std;
 #define H 20
@@ -90,6 +92,41 @@ void block2Board(){
             if (blocks[b][i][j] != ' ')
                 board[y+i][x+j] = blocks[b][i][j];
 }
+int removeLine() {
+    int linesRemoved = 0;
+
+    int row = H - 2;
+
+    while (row > 0) {
+        bool isFull = true;
+
+        for (int col = 1; col < W - 1; col++) {
+            if (board[row][col] == ' ') {
+                isFull = false;
+                break;
+            }
+        }
+
+        if (!isFull) {
+            row--;
+            continue;
+        }
+
+        for (int r = row; r > 1; r--) {
+            for (int col = 1; col < W - 1; col++) {
+                board[r][col] = board[r - 1][col];
+            }
+        }
+
+        for (int col = 1; col < W - 1; col++) {
+            board[1][col] = ' ';
+        }
+
+        linesRemoved++;
+    }
+
+    return linesRemoved;
+}
 void boardDelBlock(){
     for (int i = 0; i < 4; i++ )
         for (int j = 0; j < 4; j++ )
@@ -125,11 +162,12 @@ int main()
         if (canMove(0,1)) y++;
         else{
             block2Board();
+            removeLine();
             x = 5; y = 0; b = rand()%7;
         }
         block2Board();
         draw();
-        _sleep(500);
+        this_thread::sleep_for(chrono::milliseconds(500));
     }
     return 0;
 }
