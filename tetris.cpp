@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <iostream>
 #include <conio.h>
 #include <windows.h>
@@ -11,6 +12,10 @@ char board[H][W] = {};
 char currentBlock[4][4];
 
 int x, y, b;
+int dropDelay = 500;
+const int minDropDelay = 100;
+const int speedUpStep = 50;
+
 char blocks[][4][4] ={
         {{' ','I',' ',' '},
          {' ','I',' ',' '},
@@ -191,13 +196,16 @@ int main()
         if (canMove(currentBlock, 0, 1)) y++;
         else{
             block2Board();
-            removeLine();
+            int linesRemoved = removeLine();
+
+            if (linesRemoved > 0)
+                dropDelay = max(minDropDelay, dropDelay - speedUpStep * linesRemoved);
             x = 5; y = 0; b = rand()%7;
             loadBlock();
         }
         block2Board();
         draw();
-        this_thread::sleep_for(chrono::milliseconds(500));
+        this_thread::sleep_for(chrono::milliseconds(dropDelay));
     }
     return 0;
 }
