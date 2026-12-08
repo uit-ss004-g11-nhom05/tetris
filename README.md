@@ -1,32 +1,35 @@
-# Tetris – Nhóm 05
+<h1 align="center">Tetris game – Nhóm 05</h1>
 
-Đồ án cuối kỳ môn **Kỹ năng nghề nghiệp** (SS004.G11.CN1.CNTT, UIT – CITD).
+Đồ án cuối kỳ môn **Kỹ năng nghề nghiệp** (SS004.G11.CN1.CNTT), Trường Đại học Công nghệ Thông tin – ĐHQG TP.HCM (UIT).
 
-## Chạy game
+## Build and Run
 
-Code dùng `conio.h`, `system("cls")` và `_sleep`, nên build trên Windows (Dev-C++, Code::Blocks hoặc MinGW):
+Phiên bản hiện tại sử dụng các API đặc thù của Windows và được thiết kế để chạy trên Windows.
+
+Biên dịch bằng MinGW-w64:
 
 ```bash
-g++ tetris.cpp -o tetris.exe
+g++ -static tetris.cpp -o tetris.exe
+```
+
+Chạy game:
+
+```bash
 ./tetris.exe
 ```
 
-Phím: `a` trái, `d` phải, `x` rơi nhanh, `q` thoát.
+## Game controls
 
-## Quy trình làm việc
-
-1. Mỗi việc một branch tách từ `main`, đặt tên `<loại>/<số issue>-<mô-tả-ngắn>` (vd. `feature/remove-line`).
-2. Commit nhỏ, message rõ ràng; ai làm phần nào thì tự commit phần đó.
-3. Mở Pull Request vào `main`, cần ít nhất 1 người duyệt rồi mới merge.
-4. `main` được bảo vệ: không push thẳng, không force push.
-
-Chi tiết xem [CONTRIBUTING.md](CONTRIBUTING.md). Quản lý công việc trên [GitHub Projects](https://github.com/orgs/uit-ss004-g11-nhom05/projects/1).
-
-## Phân công tuần 2 (gợi ý của giảng viên)
-
-| Việc | Branch gợi ý |
+| Phím | Chức năng |
 |---|---|
-| Viết hàm `removeLine()` | `feature/remove-line` |
-| Vẽ lại viền và block cho vuông vức | `feature/square-ui` |
-| Xoay block | `feature/rotate` |
-| Tăng tốc độ rơi sau mỗi lần xoá dòng | `feature/speed-up` |
+| `a` | Di chuyển sang trái |
+| `d` | Di chuyển sang phải |
+| `x` | Di chuyển xuống nhanh |
+| `w` | Xoay khối 90° theo chiều kim đồng hồ |
+| `q` | Thoát game |
+
+## Quy trình đóng góp
+
+Các thành viên vui lòng đọc [CONTRIBUTING.md](CONTRIBUTING.md) để nắm rõ quy trình làm việc và đóng góp vào dự án.
+
+Theo dõi công việc và tiến độ dự án tại [GitHub Projects](https://github.com/orgs/uit-ss004-g11-nhom05/projects/1).
