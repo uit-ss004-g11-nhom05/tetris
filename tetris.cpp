@@ -64,7 +64,7 @@ bool canMove(char block[4][4], int dx, int dy) {
                 int xt = x + j + dx;
                 int yt = y + i + dy;
 
-                if (xt < 1 || xt >= W - 1 || yt >= H - 1)
+                if (xt < 1 || xt >= W - 1 || yt < 1 || yt >= H - 1)
                     return false;
 
                 if (board[yt][xt] != ' ')
@@ -150,7 +150,7 @@ void rotateBlock() {
 int main()
 {
     srand(time(0));
-    x = 5; y = 0; b = rand() % (sizeof(blocks) / sizeof(blocks[0]));
+    x = 5; y = 1; b = rand() % (sizeof(blocks) / sizeof(blocks[0]));
     loadBlock();
     initBoard();
     while (1){
@@ -170,7 +170,7 @@ int main()
 
             if (linesRemoved > 0)
                 dropDelay = max(minDropDelay, dropDelay - speedUpStep * linesRemoved);
-            x = 5; y = 0; b = rand()%7;
+            x = 5; y = 1; b = rand()%7;
             loadBlock();
         }
         block2Board();
