@@ -4,6 +4,7 @@
 #include <windows.h>
 #include <thread>
 #include <chrono>
+#include <string>
 
 using namespace std;
 #define H 20
@@ -16,71 +17,101 @@ int dropDelay = 500;
 const int minDropDelay = 100;
 const int speedUpStep = 50;
 
-char blocks[][4][4] ={
-        {{' ','I',' ',' '},
-         {' ','I',' ',' '},
-         {' ','I',' ',' '},
-         {' ','I',' ',' '}},
-        {{' ','I',' ',' '},
-         {' ','I',' ',' '},
-         {' ','I',' ',' '},
-         {' ','I',' ',' '}},
-        {{' ',' ',' ',' '},
-         {' ','O','O',' '},
-         {' ','O','O',' '},
-         {' ',' ',' ',' '}},
-        {{' ',' ',' ',' '},
-         {' ','O','O',' '},
-         {' ','O','O',' '},
-         {' ',' ',' ',' '}},
-        {{' ',' ',' ',' '},
-         {' ','O','O',' '},
-         {' ','O','O',' '},
-         {' ',' ',' ',' '}},
-        {{' ',' ',' ',' '},
-         {' ','O','O',' '},
-         {' ','O','O',' '},
-         {' ',' ',' ',' '}},
-        {{' ',' ',' ',' '},
-         {' ','O','O',' '},
-         {' ','O','O',' '},
-         {' ',' ',' ',' '}},
-        {{' ',' ',' ',' '},
-         {' ','O','O',' '},
-         {' ','O','O',' '},
-         {' ',' ',' ',' '}},
-        {{' ',' ',' ',' '},
-         {' ','O','O',' '},
-         {' ','O','O',' '},
-         {' ',' ',' ',' '}},
-        {{' ',' ',' ',' '},
-         {'I','I','I','I'},
-         {' ',' ',' ',' '},
-         {' ',' ',' ',' '}},
-        {{' ',' ',' ',' '},
-         {' ','O','O',' '},
-         {' ','O','O',' '},
-         {' ',' ',' ',' '}},
-        {{' ',' ',' ',' '},
-         {' ','T',' ',' '},
-         {'T','T','T',' '},
-         {' ',' ',' ',' '}},
-        {{' ',' ',' ',' '},
-         {' ','S','S',' '},
-         {'S','S',' ',' '},
-         {' ',' ',' ',' '}},
-        {{' ',' ',' ',' '},
-         {'Z','Z',' ',' '},
-         {' ','Z','Z',' '},
-         {' ',' ',' ',' '}},
-        {{' ',' ',' ',' '},
-         {'J',' ',' ',' '},
-         {'J','J','J',' '},
-         {' ',' ',' ',' '}},
-        {{' ',' ',' ',' '},
-         {' ',' ','L',' '},
-         {'L','L','L',' '},
-         {' ',' ',' ',' '}}
+// char blocks[][4][4] ={
+//         {{' ','I',' ',' '},
+//          {' ','I',' ',' '},
+//          {' ','I',' ',' '},
+//          {' ','I',' ',' '}},
+//         {{' ','I',' ',' '},
+//          {' ','I',' ',' '},
+//          {' ','I',' ',' '},
+//          {' ','I',' ',' '}},
+//         {{' ',' ',' ',' '},
+//          {' ','O','O',' '},
+//          {' ','O','O',' '},
+//          {' ',' ',' ',' '}},
+//         {{' ',' ',' ',' '},
+//          {' ','O','O',' '},
+//          {' ','O','O',' '},
+//          {' ',' ',' ',' '}},
+//         {{' ',' ',' ',' '},
+//          {' ','O','O',' '},
+//          {' ','O','O',' '},
+//          {' ',' ',' ',' '}},
+//         {{' ',' ',' ',' '},
+//          {' ','O','O',' '},
+//          {' ','O','O',' '},
+//          {' ',' ',' ',' '}},
+//         {{' ',' ',' ',' '},
+//          {' ','O','O',' '},
+//          {' ','O','O',' '},
+//          {' ',' ',' ',' '}},
+//         {{' ',' ',' ',' '},
+//          {' ','O','O',' '},
+//          {' ','O','O',' '},
+//          {' ',' ',' ',' '}},
+//         {{' ',' ',' ',' '},
+//          {' ','O','O',' '},
+//          {' ','O','O',' '},
+//          {' ',' ',' ',' '}},
+//         {{' ',' ',' ',' '},
+//          {'I','I','I','I'},
+//          {' ',' ',' ',' '},
+//          {' ',' ',' ',' '}},
+//         {{' ',' ',' ',' '},
+//          {' ','O','O',' '},
+//          {' ','O','O',' '},
+//          {' ',' ',' ',' '}},
+//         {{' ',' ',' ',' '},
+//          {' ','T',' ',' '},
+//          {'T','T','T',' '},
+//          {' ',' ',' ',' '}},
+//         {{' ',' ',' ',' '},
+//          {' ','S','S',' '},
+//          {'S','S',' ',' '},
+//          {' ',' ',' ',' '}},
+//         {{' ',' ',' ',' '},
+//          {'Z','Z',' ',' '},
+//          {' ','Z','Z',' '},
+//          {' ',' ',' ',' '}},
+//         {{' ',' ',' ',' '},
+//          {'J',' ',' ',' '},
+//          {'J','J','J',' '},
+//          {' ',' ',' ',' '}},
+//         {{' ',' ',' ',' '},
+//          {' ',' ','L',' '},
+//          {'L','L','L',' '},
+//          {' ',' ',' ',' '}}
+// };
+char blocks[7][4][4] = { // Chỉnh lại mảng blocks để chỉ có 7 khối cơ bản
+       {{' ','I',' ',' '},
+        {' ','I',' ',' '},
+        {' ','I',' ',' '},
+        {' ','I',' ',' '}},
+       {{' ',' ',' ',' '},
+        {' ','O','O',' '},
+        {' ','O','O',' '},
+        {' ',' ',' ',' '}},
+       {{' ',' ',' ',' '},
+        {' ','T',' ',' '},
+        {'T','T','T',' '},
+        {' ',' ',' ',' '}},
+       {{' ',' ',' ',' '},
+        {' ','S','S',' '},
+        {'S','S',' ',' '},
+        {' ',' ',' ',' '}},
+       {{' ',' ',' ',' '},
+        {'Z','Z',' ',' '},
+        {' ','Z','Z',' '},
+        {' ',' ',' ',' '}},
+       {{' ',' ',' ',' '},
+        {'J',' ',' ',' '},
+        {'J','J','J',' '},
+        {' ',' ',' ',' '}},
+       {{' ',' ',' ',' '},
+        {' ',' ','L',' '},
+        {'L','L','L',' '},
+        {' ',' ',' ',' '}}
 };
 void loadBlock() {
     for (int i = 0; i < 4; i++)
@@ -94,7 +125,7 @@ bool canMove(char block[4][4], int dx, int dy) {
                 int xt = x + j + dx;
                 int yt = y + i + dy;
 
-                if (xt < 1 || xt >= W - 1 || yt >= H - 1)
+                if (xt < 1 || xt >= W - 1 || yt < 1 || yt >= H - 1) //Bổ sung thêm điều kiện yt < 1
                     return false;
 
                 if (board[yt][xt] != ' ')
@@ -160,10 +191,17 @@ void draw(){
     HANDLE hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
     COORD cursorPosition = {0, 0};
     SetConsoleCursorPosition(hConsole, cursorPosition);
-
-    for (int i = 0; i < H; i++, cout << endl)
-        for (int j = 0; j < W; j++)
-            cout << board[i][j] << board[i][j];
+    string screen; // Biến chuỗi để lưu nội dung màn hình
+    for (int i = 0; i < H; i++){
+        for (int j = 0; j < W; j++){
+            //cout << board[i][j] << board[i][j];
+            screen += board[i][j]; // Lưu ký tự vào biến chuỗi
+            screen += board[i][j]; // Lưu ký tự vào biến chuỗi, cân đối chiều rộng của khối
+        }
+        if (i < H - 1)
+            screen += '\n'; // Lưu ký tự xuống dòng vào biến chuỗi
+    }
+    cout << screen << flush; // In nội dung màn hình cùng lúc, giảm hiện tượng nhấp nháy
 }
 void rotateBlock() {
     char rotated[4][4];
@@ -180,32 +218,49 @@ void rotateBlock() {
 int main()
 {
     srand(time(0));
-    x = 5; y = 0; b = rand()%7;
+    system("cls");
+    x = 5; y = 1; b = rand()%7; // Chỉnh lại giá trị y = 1 để tránh va chạm với viền trên
     loadBlock();
     initBoard();
+    auto lastDrop = chrono::steady_clock::now();// Khởi tạo thời điểm rơi cuối cùng
+    bool needDraw = true; // Biến kiểm tra cần vẽ lại màn hình hay không
     while (1){
         boardDelBlock();
-        if (kbhit()){
+        while (kbhit()){ // thế while cho if để xử lý nhiều phím bấm liên tiếp
             char c = getch();
-            if (c == 'a' && canMove(currentBlock, -1, 0)) x--;
-            if (c == 'd' && canMove(currentBlock,  1, 0)) x++;
-            if (c == 'x' && canMove(currentBlock,  0, 1)) y++;
-            if (c == 'w') rotateBlock();
+            if (c == 'a' && canMove(currentBlock, -1, 0)){x--; needDraw = true;}
+            if (c == 'd' && canMove(currentBlock,  1, 0)) {x++; needDraw = true;}
+            if (c == 'x' && canMove(currentBlock,  0, 1)) {y++; needDraw = true;}
+            if (c == 'w') {rotateBlock(); needDraw = true;}
             if (c == 'q') break;
         }
-        if (canMove(currentBlock, 0, 1)) y++;
-        else{
-            block2Board();
-            int linesRemoved = removeLine();
-
-            if (linesRemoved > 0)
-                dropDelay = max(minDropDelay, dropDelay - speedUpStep * linesRemoved);
-            x = 5; y = 0; b = rand()%7;
-            loadBlock();
+         // Bổ sung kiểm tra thời gian trôi qua để điều chỉnh tốc độ rơi của khối
+        auto now = chrono::steady_clock::now();
+        auto elapsed = chrono::duration_cast<chrono::milliseconds>(now - lastDrop).count();
+        if (elapsed >= dropDelay) {
+            if (canMove(currentBlock, 0, 1)){y++; needDraw = true;}
+            else{
+                block2Board();
+                int linesRemoved = removeLine();
+                if (linesRemoved > 0)
+                    dropDelay = max(minDropDelay, dropDelay - speedUpStep * linesRemoved);
+                x = 5; y = 1; b = rand()%7; // Chỉnh lại giá trị y = 1 để tránh va chạm với viền trên
+                loadBlock();
+                if (!canMove(currentBlock, 0, 0)) {
+                    cout << "\nGAME OVER!\n";
+                    break;
+                }
+                needDraw = true;
+            }
+            lastDrop = chrono::steady_clock::now(); // Cập nhật thời điểm rơi cuối cùng
         }
         block2Board();
-        draw();
-        this_thread::sleep_for(chrono::milliseconds(dropDelay));
+        if (needDraw) { // Thêm điều kiện vẽ lại khi có thay đổi
+            draw();
+            needDraw = false;
+        }
+        //this_thread::sleep_for(chrono::milliseconds(dropDelay));
+        this_thread::sleep_for(chrono::milliseconds(16)); // Giảm thời gian sleep, tăng tốc độ phản hồi khi tương tác
     }
     return 0;
 }
