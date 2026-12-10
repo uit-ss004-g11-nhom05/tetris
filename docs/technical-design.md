@@ -14,6 +14,8 @@ tetris/
 │   ├── Board.cpp
 │   ├── Renderer.h
 │   ├── Renderer.cpp
+│   ├── GameStats.h
+│   ├── GameStats.cpp
 │   ├── Game.h
 │   ├── Game.cpp
 │   └── main.cpp
@@ -31,7 +33,9 @@ tetris/
 | `Board.h` | Khai báo lớp `Board` và các thao tác trên bàn chơi. |
 | `Board.cpp` | Cài đặt khởi tạo bàn chơi, kiểm tra vị trí hợp lệ, đặt khối, xóa dòng và truy cập trạng thái các ô. |
 | `Renderer.h` | Khai báo lớp `Renderer` và phương thức hiển thị khung hình. |
-| `Renderer.cpp` | Cài đặt việc dựng và hiển thị khung hình, bao gồm bàn chơi và khối đang rơi. |
+| `Renderer.cpp` | Cài đặt việc dựng và hiển thị khung hình, bao gồm bàn chơi, khối đang rơi và bảng thông tin. |
+| `GameStats.h` | Khai báo lớp `GameStats` lưu điểm, số dòng đã xoá và level. |
+| `GameStats.cpp` | Cài đặt quy tắc tính điểm, lên level và tốc độ rơi. |
 | `Game.h` | Khai báo lớp `Game`, quản lý trạng thái và các thao tác điều phối gameplay. |
 | `Game.cpp` | Cài đặt factory tạo khối, xử lý đầu vào và vòng lặp gameplay. |
 
@@ -41,7 +45,7 @@ Chương trình chạy trên **Windows**: `Renderer.cpp` sử dụng `<windows.h
 
 ## 2. Module Design
 
-Chương trình được tổ chức thành bốn module chính: `Block`, `Board`, `Renderer` và `Game`.
+Chương trình được tổ chức thành năm module chính: `Block`, `Board`, `Renderer`, `GameStats` và `Game`.
 
 ### 2.1. Block Module
 
@@ -80,26 +84,35 @@ Các chức năng chính:
 - Đọc trạng thái hiện tại của `Board` để tạo buffer hiển thị.
 - Vẽ khối đang rơi lên buffer mà không thay đổi trạng thái bàn chơi.
 - Dựng toàn bộ khung hình trước khi xuất ra console.
+- Vẽ bảng thông tin (điểm, level, số dòng, phím điều khiển) bên phải bàn chơi.
 - Điều khiển vị trí con trỏ console và hiển thị khung hình.
 
-`Renderer` nhận tham chiếu đến `Board` và `Block` cùng tọa độ của khối đang rơi. Nó chỉ đọc trạng thái của hai đối tượng và không trực tiếp thay đổi dữ liệu của chúng.
+`Renderer` nhận tham chiếu đến `Board`, `Block`, `GameStats` cùng tọa độ của khối đang rơi. Nó chỉ đọc trạng thái của các đối tượng này và không trực tiếp thay đổi dữ liệu của chúng.
 
 ### 2.4. Game Module
 
 Điều phối quá trình chơi và quản lý trạng thái gameplay.
 
 Các chức năng chính:
-- Sở hữu một đối tượng `Board` và một đối tượng `Renderer`.
+- Sở hữu một đối tượng `Board`, một đối tượng `Renderer` và một đối tượng `GameStats`.
 - Quản lý khối hiện tại bằng `std::unique_ptr<Block>`.
 - Tạo khối mới thông qua factory function `createBlock()`.
 - Xử lý thao tác điều khiển của người chơi.
-- Điều khiển vòng lặp gameplay và tốc độ rơi.
+- Điều khiển vòng lặp gameplay; tốc độ rơi lấy từ `GameStats`.
 - Đặt khối xuống bàn chơi và khởi tạo khối tiếp theo.
 - Gọi `Renderer` để cập nhật khung hình.
 
 Factory function `createBlock()` được đặt trong anonymous namespace của `Game.cpp`, giới hạn phạm vi sử dụng trong file này. Hàm trả về `OBlock` cho loại khối O và `Block` cho các loại còn lại.
 
 Việc sử dụng `std::unique_ptr<Block>` cho phép `Game` sở hữu độc quyền khối hiện tại. Khi khối được thay thế, đối tượng cũ tự động được giải phóng.
+
+### 2.5. GameStats Module
+
+Quản lý điểm số và độ khó của trò chơi.
+
+- Xoá 1/2/3/4 dòng cùng lúc được 100/300/500/800 điểm.
+- Cứ đủ 5 dòng thì lên 1 level.
+- Thời gian rơi bắt đầu 500 ms, mỗi level giảm 50 ms, nhỏ nhất 100 ms.
 
 ## 3. Class Responsibilities
 
@@ -142,7 +155,7 @@ Lớp đảm nhiệm việc dựng và hiển thị khung hình.
 
 | Member | Description |
 |---|---|
-| `draw(board, block, x, y)` | Dựng và hiển thị bàn chơi cùng khối đang rơi (`const`). |
+| `draw(board, block, x, y, stats)` | Dựng và hiển thị bàn chơi, khối đang rơi và bảng thông tin (`const`). |
 
 ### 3.5. Game
 
@@ -152,14 +165,23 @@ Lớp điều phối gameplay.
 |---|---|
 | `board` | Đối tượng quản lý bàn chơi. |
 | `renderer` | Đối tượng đảm nhiệm việc hiển thị khung hình. |
+| `stats` | Điểm, số dòng, level và tốc độ rơi hiện tại. |
 | `currentBlock` | Con trỏ sở hữu độc quyền đến khối hiện tại. |
 | `x`, `y` | Tọa độ của khối hiện tại. |
-| `dropDelay` | Thời gian chờ (ms) giữa các lần cập nhật trạng thái rơi. |
-| `minDropDelay` | Hằng số: giá trị nhỏ nhất của `dropDelay` (100 ms), giới hạn tốc độ rơi tối đa. |
-| `speedUpStep` | Hằng số: lượng `dropDelay` giảm đi cho mỗi dòng được xóa (50 ms). |
 | `spawnBlock()` | Tạo khối mới và đặt về vị trí khởi tạo. |
 | `handleInput()` | Xử lý thao tác điều khiển của người chơi. |
 | `run()` | Thực thi vòng lặp gameplay. |
+
+### 3.6. GameStats
+
+Lớp lưu điểm và độ khó.
+
+| Member | Description |
+|---|---|
+| `score`, `totalLines`, `level` | Điểm, tổng số dòng đã xoá và level hiện tại (`private`). |
+| `addClearedLines(lines)` | Cộng điểm theo số dòng xoá cùng lúc, cập nhật tổng số dòng và level. |
+| `getScore()`, `getTotalLines()`, `getLevel()` | Trả về giá trị hiện tại (`const`). |
+| `getDropDelay()` | Thời gian rơi (ms) theo level: `max(100, 500 - (level - 1) * 50)`. |
 
 ## 4. Class Diagram
 
@@ -187,7 +209,7 @@ classDiagram
     }
 
     class Renderer {
-        +draw(board, block, x, y) void
+        +draw(board, block, x, y, stats) void
     }
 
     class Game {
@@ -196,17 +218,27 @@ classDiagram
         -unique_ptr~Block~ currentBlock
         -int x
         -int y
-        -int dropDelay
-        -static constexpr int minDropDelay
-        -static constexpr int speedUpStep
+        -GameStats stats
         +run() void
         -spawnBlock() void
         -handleInput(key) void
     }
 
+    class GameStats {
+        -int score
+        -int totalLines
+        -int level
+        +addClearedLines(lines) void
+        +getScore() int
+        +getTotalLines() int
+        +getLevel() int
+        +getDropDelay() int
+    }
+
     Block <|-- OBlock
     Game *-- Board : owns
     Game *-- Renderer : owns
+    Game *-- GameStats : owns
     Game *-- Block : owns currentBlock
     Game ..> OBlock : creates
     Game ..> Renderer : uses
@@ -214,6 +246,7 @@ classDiagram
     Block ..> Board : validates rotation
     Renderer ..> Board : reads state
     Renderer ..> Block : reads shape
+    Renderer ..> GameStats : reads stats
 ```
 
 ### Relationships
@@ -221,12 +254,13 @@ classDiagram
 - **Inheritance:** `OBlock` kế thừa `Block` và override phương thức `rotate()`.
 - **Composition:** `Game` sở hữu một đối tượng `Board`.
 - **Composition:** `Game` sở hữu một đối tượng `Renderer`.
+- **Composition:** `Game` sở hữu một đối tượng `GameStats`.
 - **Composition:** `Game` sở hữu khối hiện tại thông qua `std::unique_ptr<Block>`.
 - **Dependency:** `Game` tạo đối tượng `OBlock` thông qua factory function `createBlock()`.
 - **Dependency:** `Game` sử dụng `Renderer` để hiển thị khung hình.
 - **Dependency:** `Board` sử dụng `Block` khi đặt khối lên bàn chơi.
 - **Dependency:** `Block` sử dụng `Board` để kiểm tra vị trí sau khi xoay.
-- **Dependency:** `Renderer` đọc trạng thái `Board` và hình dạng `Block` để dựng khung hình.
+- **Dependency:** `Renderer` đọc trạng thái `Board`, hình dạng `Block` và `GameStats` để dựng khung hình.
 
 ## 5. OOP Principles
 
