@@ -2,6 +2,7 @@
 
 #include "Board.h"
 #include "Block.h"
+#include "Renderer.h"
 
 #include <memory>
 
@@ -9,6 +10,7 @@
 class Game {
 private:
     Board board;
+    Renderer renderer;
     std::unique_ptr<Block> currentBlock;
     int x = 5;
     int y = 1;
