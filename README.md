@@ -28,6 +28,11 @@ Chạy game:
 | `w` | Xoay khối 90° theo chiều kim đồng hồ |
 | `q` | Thoát game |
 
+## Tài liệu
+
+- [Thiết kế kỹ thuật](docs/technical-design.md)
+- [Hướng dẫn build](docs/build.md) (MinGW, MSVC, Linux/Wine)
+
 ## Quy trình đóng góp
 
 Các thành viên vui lòng đọc [CONTRIBUTING.md](CONTRIBUTING.md) để nắm rõ quy trình làm việc và đóng góp vào dự án.
