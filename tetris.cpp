@@ -4,10 +4,13 @@
 #include <windows.h>
 #include <thread>
 #include <chrono>
+#include <iomanip>
+#include <string>
 
 using namespace std;
 #define H 20
 #define W 15
+#define PANEL_WIDTH 20
 char board[H][W] = {};
 char currentBlock[4][4];
 
@@ -132,14 +135,29 @@ void initBoard(){
             if (i == 0 || i == H-1 || j ==0 || j == W-1) board[i][j] = '#';
             else board[i][j] = ' ';
 }
+string panelLine(int row) {
+    switch (row) {
+        case 1:  return "SCORE : " + to_string(score);
+        case 2:  return "LEVEL : " + to_string(level);
+        case 3:  return "LINES : " + to_string(totalLines);
+        case 5:  return "CONTROLS";
+        case 6:  return "A / D : Move";
+        case 7:  return "W     : Rotate";
+        case 8:  return "X     : Drop faster";
+        case 9:  return "Q     : Quit";
+        default: return "";
+    }
+}
 void draw(){
     HANDLE hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
     COORD cursorPosition = {0, 0};
     SetConsoleCursorPosition(hConsole, cursorPosition);
 
-    for (int i = 0; i < H; i++, cout << endl)
+    for (int i = 0; i < H; i++) {
         for (int j = 0; j < W; j++)
             cout << board[i][j] << board[i][j];
+        cout << "   " << left << setw(PANEL_WIDTH) << panelLine(i) << endl;
+    }
 }
 void rotateBlock() {
     char rotated[4][4];
