@@ -2,8 +2,10 @@
 
 class Board;
 class Block;
+class GameStats;
 
 class Renderer {
 public:
-    void draw(const Board& board, const Block& block, int x, int y) const;
+    void draw(const Board& board, const Block& block, int x, int y,
+              const GameStats& stats) const;
 };
