@@ -1,0 +1,200 @@
+# Technical Design
+
+## 1. Project Structure
+
+```text
+tetris/
+├── docs/
+│   ├── build.md
+│   └── technical-design.md
+├── src/
+│   ├── Block.h
+│   ├── Block.cpp
+│   ├── Board.h
+│   ├── Board.cpp
+│   ├── Game.h
+│   ├── Game.cpp
+│   └── main.cpp
+├── CONTRIBUTING.md
+└── README.md
+```
+
+### Source Files
+
+| File | Description |
+|---|---|
+| `main.cpp` | Entry point của chương trình. Khởi tạo bộ sinh số ngẫu nhiên, tạo đối tượng `Game` và gọi `run()`. |
+| `Block.h` | Khai báo lớp `Block`, lớp dẫn xuất `OBlock` và các thành phần liên quan đến khối Tetromino. |
+| `Block.cpp` | Cài đặt constructor, phương thức xoay và lấy hình dạng khối. |
+| `Board.h` | Khai báo lớp `Board` và các thao tác trên bàn chơi. |
+| `Board.cpp` | Cài đặt khởi tạo bàn chơi, kiểm tra vị trí hợp lệ, đặt khối, xóa dòng và hiển thị. |
+| `Game.h` | Khai báo lớp `Game`, quản lý trạng thái và các thao tác điều phối gameplay. |
+| `Game.cpp` | Cài đặt factory tạo khối, xử lý đầu vào và vòng lặp gameplay. |
+
+### Platform
+
+Chương trình chạy trên **Windows**: `Board.cpp` dùng `<windows.h>` để điều khiển con trỏ console và `Game.cpp` dùng `<conio.h>` để đọc phím không chặn (`kbhit()`, `getch()`).
+
+## 2. Module Design
+
+Chương trình được tổ chức thành ba module chính: `Block`, `Board` và `Game`.
+
+### 2.1. Block Module
+
+Quản lý dữ liệu và hành vi của các khối Tetromino.
+
+**Block**
+- Lưu hình dạng khối trong ma trận `shape[4][4]`.
+- Cung cấp phương thức ảo `rotate()` để xoay khối 90 độ theo chiều kim đồng hồ.
+- Kiểm tra vị trí sau khi xoay thông qua `Board::isValidPlacement()` trước khi cập nhật hình dạng.
+- Cung cấp `getShape()` để các thành phần khác truy cập hình dạng khối dưới dạng chỉ đọc.
+
+**OBlock**
+- Kế thừa `Block` và dùng lại constructor của lớp cơ sở (`using Block::Block;`).
+- Override `rotate()` thành hàm không làm gì vì hình dạng khối O không thay đổi sau khi xoay 90 độ.
+
+Sáu loại Tetromino còn lại (I, T, S, Z, J, L) dùng trực tiếp `Block` vì chúng chia sẻ cùng một thuật toán xoay. Chỉ loại khối có hành vi xoay khác biệt mới cần lớp dẫn xuất riêng.
+
+### 2.2. Board Module
+
+Quản lý dữ liệu bàn chơi và các thao tác liên quan đến lưới trò chơi.
+
+Các chức năng chính:
+- Khởi tạo bàn chơi và đường biên.
+- Kiểm tra vị trí đặt khối có hợp lệ hay không.
+- Đặt khối cố định lên bàn chơi.
+- Xóa các dòng đã hoàn thành.
+- Hiển thị bàn chơi cùng khối hiện tại.
+
+`Board` không sở hữu khối hiện tại. Nó nhận tham chiếu đến `Block` khi cần đặt hoặc hiển thị khối.
+
+### 2.3. Game Module
+
+Điều phối quá trình chơi và quản lý trạng thái gameplay.
+
+Các chức năng chính:
+- Sở hữu một đối tượng `Board`.
+- Quản lý khối hiện tại bằng `std::unique_ptr<Block>`.
+- Tạo khối mới thông qua factory function `createBlock()`.
+- Xử lý thao tác điều khiển của người chơi.
+- Điều khiển vòng lặp gameplay và tốc độ rơi.
+- Đặt khối xuống bàn chơi và khởi tạo khối tiếp theo.
+
+Factory function `createBlock()` được đặt trong anonymous namespace của `Game.cpp`, giới hạn phạm vi sử dụng trong file này. Hàm trả về `OBlock` cho loại khối O và `Block` cho các loại còn lại.
+
+Việc sử dụng `std::unique_ptr<Block>` cho phép `Game` sở hữu độc quyền khối hiện tại. Khi khối được thay thế, đối tượng cũ tự động được giải phóng.
+
+## 3. Class Responsibilities
+
+### 3.1. Block
+
+Lớp cơ sở đại diện cho một khối Tetromino.
+
+| Member | Description |
+|---|---|
+| `shape` | Ma trận ký tự 4x4 biểu diễn hình dạng khối (`protected`). |
+| `Block(initialShape)` | Khởi tạo khối từ ma trận được truyền vào. |
+| `~Block()` | Destructor ảo, bảo đảm hủy đúng đối tượng khi sử dụng con trỏ lớp cơ sở. |
+| `rotate(board, x, y)` | Xoay khối 90 độ theo chiều kim đồng hồ nếu vị trí mới hợp lệ. |
+| `getShape()` | Trả về hình dạng hiện tại dưới dạng chỉ đọc (`const`). |
+
+### 3.2. OBlock
+
+Lớp dẫn xuất đại diện cho Tetromino O.
+
+Kế thừa constructor của `Block` bằng `using Block::Block;` nên không cần định nghĩa lại constructor.
+
+Override phương thức `rotate()` nhưng không thực hiện thay đổi hình dạng. Điều này thể hiện tính đa hình: cùng một lời gọi `rotate()` có thể có hành vi khác nhau tùy theo kiểu đối tượng thực tế.
+
+### 3.3. Board
+
+Lớp quản lý trạng thái bàn chơi.
+
+| Member | Description |
+|---|---|
+| `cells` | Ma trận lưu trạng thái các ô trên bàn chơi (kích thước `H` x `W`). |
+| `Board()` | Khởi tạo bàn chơi và đường biên. |
+| `isValidPlacement()` | Kiểm tra vị trí đặt khối có hợp lệ hay không (`const`). |
+| `placeBlock()` | Đặt khối lên bàn chơi. |
+| `removeLines()` | Xóa các dòng đã hoàn thành và trả về số dòng được xóa. |
+| `draw()` | Hiển thị bàn chơi và khối hiện tại (`const`). |
+
+### 3.4. Game
+
+Lớp điều phối gameplay.
+
+| Member | Description |
+|---|---|
+| `board` | Đối tượng quản lý bàn chơi. |
+| `currentBlock` | Con trỏ sở hữu độc quyền đến khối hiện tại. |
+| `x`, `y` | Tọa độ của khối hiện tại. |
+| `dropDelay` | Thời gian chờ (ms) giữa các lần cập nhật trạng thái rơi. |
+| `minDropDelay` | Hằng số: giá trị nhỏ nhất của `dropDelay` (100 ms), giới hạn tốc độ rơi tối đa. |
+| `speedUpStep` | Hằng số: lượng `dropDelay` giảm đi cho mỗi dòng được xóa (50 ms). |
+| `spawnBlock()` | Tạo khối mới và đặt về vị trí khởi tạo. |
+| `handleInput()` | Xử lý thao tác điều khiển của người chơi. |
+| `run()` | Thực thi vòng lặp gameplay. |
+
+## 4. Class Diagram
+
+```mermaid
+classDiagram
+    class Block {
+        #char shape[4][4]
+        +Block(initialShape)
+        +virtual ~Block()
+        +rotate(board, x, y) virtual
+        +getShape() const
+    }
+
+    class OBlock {
+        +rotate(board, x, y) override
+    }
+
+    class Board {
+        -char cells[H][W]
+        +Board()
+        +isValidPlacement(shape, x, y) bool
+        +placeBlock(block, x, y) void
+        +removeLines() int
+        +draw(currentBlock, x, y) void
+    }
+
+    class Game {
+        -Board board
+        -unique_ptr~Block~ currentBlock
+        -int x
+        -int y
+        -int dropDelay
+        -static constexpr int minDropDelay
+        -static constexpr int speedUpStep
+        +run() void
+        -spawnBlock() void
+        -handleInput(key) void
+    }
+
+    Block <|-- OBlock
+    Game *-- Board : owns
+    Game *-- Block : owns currentBlock
+    Game ..> OBlock : creates
+    Board ..> Block : uses
+    Block ..> Board : validates rotation
+```
+
+### Relationships
+
+- **Inheritance:** `OBlock` kế thừa `Block` và override phương thức `rotate()`.
+- **Composition:** `Game` sở hữu một đối tượng `Board`.
+- **Composition:** `Game` sở hữu khối hiện tại thông qua `std::unique_ptr<Block>`.
+- **Dependency:** `Game` tạo đối tượng `OBlock` thông qua factory function `createBlock()`.
+- **Dependency:** `Board` sử dụng `Block` khi đặt và hiển thị khối.
+- **Dependency:** `Block` sử dụng `Board` để kiểm tra vị trí sau khi xoay.
+
+## 5. OOP Principles
+
+Thiết kế áp dụng các nguyên tắc OOP sau:
+
+- **Encapsulation:** Dữ liệu và hành vi của từng thành phần được tổ chức trong các lớp tương ứng. `shape` là `protected`, `cells` là `private`; bên ngoài chỉ truy cập qua các phương thức công khai như `getShape()`.
+- **Inheritance:** `OBlock` kế thừa các thuộc tính và hành vi chung từ `Block`, bao gồm cả constructor.
+- **Polymorphism:** `rotate()` được khai báo virtual và override trong `OBlock`, cho phép mỗi loại khối có hành vi xoay riêng. `Game` luôn gọi `rotate()` qua con trỏ `Block`, không cần biết kiểu cụ thể của khối. Chỉ khối O cần override vì sáu loại còn lại dùng chung thuật toán xoay.
+- **RAII:** `std::unique_ptr<Block>` tự động quản lý vòng đời của khối hiện tại, tránh phải giải phóng bộ nhớ thủ công.
