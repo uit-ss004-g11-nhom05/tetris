@@ -12,12 +12,15 @@ char board[H][W] = {};
 char currentBlock[4][4];
 
 int x, y, b;
-int dropDelay = 500;
+const int baseDropDelay = 500;
+int dropDelay = baseDropDelay;
 const int minDropDelay = 100;
 const int speedUpStep = 50;
+const int linesPerLevel = 5;
 const int lineScores[] = {0, 100, 300, 500, 800};
 int score = 0;
 int totalLines = 0;
+int level = 1;
 
 char blocks[][4][4] = {
     {{' ','I',' ',' '},
@@ -156,6 +159,8 @@ void updateStats(int linesRemoved) {
 
     score += lineScores[min(linesRemoved, 4)];
     totalLines += linesRemoved;
+    level = 1 + totalLines / linesPerLevel;
+    dropDelay = max(minDropDelay, baseDropDelay - (level - 1) * speedUpStep);
 }
 int main()
 {
@@ -178,9 +183,6 @@ int main()
             block2Board();
             int linesRemoved = removeLine();
             updateStats(linesRemoved);
-
-            if (linesRemoved > 0)
-                dropDelay = max(minDropDelay, dropDelay - speedUpStep * linesRemoved);
             x = 5; y = 1; b = rand()%7;
             loadBlock();
         }
