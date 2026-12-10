@@ -15,5 +15,6 @@ public:
     bool isValidPlacement(const char shape[BlockSize][BlockSize], int x, int y) const;
     void placeBlock(const Block& block, int x, int y);
     int removeLines();
-    void draw(const Block& currentBlock, int x, int y) const;
+
+    char cellAt(int row, int col) const;
 };

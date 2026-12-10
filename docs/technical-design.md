@@ -12,6 +12,8 @@ tetris/
 │   ├── Block.cpp
 │   ├── Board.h
 │   ├── Board.cpp
+│   ├── Renderer.h
+│   ├── Renderer.cpp
 │   ├── Game.h
 │   ├── Game.cpp
 │   └── main.cpp
@@ -27,17 +29,19 @@ tetris/
 | `Block.h` | Khai báo lớp `Block`, lớp dẫn xuất `OBlock` và các thành phần liên quan đến khối Tetromino. |
 | `Block.cpp` | Cài đặt constructor, phương thức xoay và lấy hình dạng khối. |
 | `Board.h` | Khai báo lớp `Board` và các thao tác trên bàn chơi. |
-| `Board.cpp` | Cài đặt khởi tạo bàn chơi, kiểm tra vị trí hợp lệ, đặt khối, xóa dòng và hiển thị. |
+| `Board.cpp` | Cài đặt khởi tạo bàn chơi, kiểm tra vị trí hợp lệ, đặt khối, xóa dòng và truy cập trạng thái các ô. |
+| `Renderer.h` | Khai báo lớp `Renderer` và phương thức hiển thị khung hình. |
+| `Renderer.cpp` | Cài đặt việc dựng và hiển thị khung hình, bao gồm bàn chơi và khối đang rơi. |
 | `Game.h` | Khai báo lớp `Game`, quản lý trạng thái và các thao tác điều phối gameplay. |
 | `Game.cpp` | Cài đặt factory tạo khối, xử lý đầu vào và vòng lặp gameplay. |
 
 ### Platform
 
-Chương trình chạy trên **Windows**: `Board.cpp` dùng `<windows.h>` để điều khiển con trỏ console và `Game.cpp` dùng `<conio.h>` để đọc phím không chặn (`kbhit()`, `getch()`).
+Chương trình chạy trên **Windows**: `Renderer.cpp` sử dụng `<windows.h>` để điều khiển vị trí con trỏ console, trong khi `Game.cpp` sử dụng `<conio.h>` để đọc phím không chặn (`kbhit()`, `getch()`).
 
 ## 2. Module Design
 
-Chương trình được tổ chức thành ba module chính: `Block`, `Board` và `Game`.
+Chương trình được tổ chức thành bốn module chính: `Block`, `Board`, `Renderer` và `Game`.
 
 ### 2.1. Block Module
 
@@ -64,21 +68,34 @@ Các chức năng chính:
 - Kiểm tra vị trí đặt khối có hợp lệ hay không.
 - Đặt khối cố định lên bàn chơi.
 - Xóa các dòng đã hoàn thành.
-- Hiển thị bàn chơi cùng khối hiện tại.
+- Cung cấp quyền truy cập chỉ đọc vào trạng thái các ô thông qua `cellAt()`.
 
-`Board` không sở hữu khối hiện tại. Nó nhận tham chiếu đến `Block` khi cần đặt hoặc hiển thị khối.
+`Board` không sở hữu khối hiện tại và không đảm nhiệm việc hiển thị. Nó nhận tham chiếu đến `Block` khi cần kiểm tra vị trí hoặc đặt khối lên bàn chơi.
 
-### 2.3. Game Module
+### 2.3. Renderer Module
+
+Đảm nhiệm việc dựng và hiển thị khung hình của trò chơi trên console.
+
+Các chức năng chính:
+- Đọc trạng thái hiện tại của `Board` để tạo buffer hiển thị.
+- Vẽ khối đang rơi lên buffer mà không thay đổi trạng thái bàn chơi.
+- Dựng toàn bộ khung hình trước khi xuất ra console.
+- Điều khiển vị trí con trỏ console và hiển thị khung hình.
+
+`Renderer` nhận tham chiếu đến `Board` và `Block` cùng tọa độ của khối đang rơi. Nó chỉ đọc trạng thái của hai đối tượng và không trực tiếp thay đổi dữ liệu của chúng.
+
+### 2.4. Game Module
 
 Điều phối quá trình chơi và quản lý trạng thái gameplay.
 
 Các chức năng chính:
-- Sở hữu một đối tượng `Board`.
+- Sở hữu một đối tượng `Board` và một đối tượng `Renderer`.
 - Quản lý khối hiện tại bằng `std::unique_ptr<Block>`.
 - Tạo khối mới thông qua factory function `createBlock()`.
 - Xử lý thao tác điều khiển của người chơi.
 - Điều khiển vòng lặp gameplay và tốc độ rơi.
 - Đặt khối xuống bàn chơi và khởi tạo khối tiếp theo.
+- Gọi `Renderer` để cập nhật khung hình.
 
 Factory function `createBlock()` được đặt trong anonymous namespace của `Game.cpp`, giới hạn phạm vi sử dụng trong file này. Hàm trả về `OBlock` cho loại khối O và `Block` cho các loại còn lại.
 
@@ -117,15 +134,24 @@ Lớp quản lý trạng thái bàn chơi.
 | `isValidPlacement()` | Kiểm tra vị trí đặt khối có hợp lệ hay không (`const`). |
 | `placeBlock()` | Đặt khối lên bàn chơi. |
 | `removeLines()` | Xóa các dòng đã hoàn thành và trả về số dòng được xóa. |
-| `draw()` | Hiển thị bàn chơi và khối hiện tại (`const`). |
+| `cellAt()` | Trả về giá trị của một ô trên bàn chơi mà không thay đổi trạng thái (`const`). |
 
-### 3.4. Game
+### 3.4. Renderer
+
+Lớp đảm nhiệm việc dựng và hiển thị khung hình.
+
+| Member | Description |
+|---|---|
+| `draw(board, block, x, y)` | Dựng và hiển thị bàn chơi cùng khối đang rơi (`const`). |
+
+### 3.5. Game
 
 Lớp điều phối gameplay.
 
 | Member | Description |
 |---|---|
 | `board` | Đối tượng quản lý bàn chơi. |
+| `renderer` | Đối tượng đảm nhiệm việc hiển thị khung hình. |
 | `currentBlock` | Con trỏ sở hữu độc quyền đến khối hiện tại. |
 | `x`, `y` | Tọa độ của khối hiện tại. |
 | `dropDelay` | Thời gian chờ (ms) giữa các lần cập nhật trạng thái rơi. |
@@ -157,11 +183,16 @@ classDiagram
         +isValidPlacement(shape, x, y) bool
         +placeBlock(block, x, y) void
         +removeLines() int
-        +draw(currentBlock, x, y) void
+        +cellAt(row, col) char
+    }
+
+    class Renderer {
+        +draw(board, block, x, y) void
     }
 
     class Game {
         -Board board
+        -Renderer renderer
         -unique_ptr~Block~ currentBlock
         -int x
         -int y
@@ -175,26 +206,33 @@ classDiagram
 
     Block <|-- OBlock
     Game *-- Board : owns
+    Game *-- Renderer : owns
     Game *-- Block : owns currentBlock
     Game ..> OBlock : creates
+    Game ..> Renderer : uses
     Board ..> Block : uses
     Block ..> Board : validates rotation
+    Renderer ..> Board : reads state
+    Renderer ..> Block : reads shape
 ```
 
 ### Relationships
 
 - **Inheritance:** `OBlock` kế thừa `Block` và override phương thức `rotate()`.
 - **Composition:** `Game` sở hữu một đối tượng `Board`.
+- **Composition:** `Game` sở hữu một đối tượng `Renderer`.
 - **Composition:** `Game` sở hữu khối hiện tại thông qua `std::unique_ptr<Block>`.
 - **Dependency:** `Game` tạo đối tượng `OBlock` thông qua factory function `createBlock()`.
-- **Dependency:** `Board` sử dụng `Block` khi đặt và hiển thị khối.
+- **Dependency:** `Game` sử dụng `Renderer` để hiển thị khung hình.
+- **Dependency:** `Board` sử dụng `Block` khi đặt khối lên bàn chơi.
 - **Dependency:** `Block` sử dụng `Board` để kiểm tra vị trí sau khi xoay.
+- **Dependency:** `Renderer` đọc trạng thái `Board` và hình dạng `Block` để dựng khung hình.
 
 ## 5. OOP Principles
 
 Thiết kế áp dụng các nguyên tắc OOP sau:
 
-- **Encapsulation:** Dữ liệu và hành vi của từng thành phần được tổ chức trong các lớp tương ứng. `shape` là `protected`, `cells` là `private`; bên ngoài chỉ truy cập qua các phương thức công khai như `getShape()`.
+- **Encapsulation:** Dữ liệu và hành vi của từng thành phần được tổ chức trong các lớp tương ứng. `shape` là `protected`, `cells` là `private`; bên ngoài chỉ truy cập qua các phương thức công khai như `getShape()` và `cellAt()`.
 - **Inheritance:** `OBlock` kế thừa các thuộc tính và hành vi chung từ `Block`, bao gồm cả constructor.
 - **Polymorphism:** `rotate()` được khai báo virtual và override trong `OBlock`, cho phép mỗi loại khối có hành vi xoay riêng. `Game` luôn gọi `rotate()` qua con trỏ `Block`, không cần biết kiểu cụ thể của khối. Chỉ khối O cần override vì sáu loại còn lại dùng chung thuật toán xoay.
 - **RAII:** `std::unique_ptr<Block>` tự động quản lý vòng đời của khối hiện tại, tránh phải giải phóng bộ nhớ thủ công.

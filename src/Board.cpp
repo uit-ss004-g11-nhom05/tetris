@@ -1,10 +1,5 @@
 #include "Board.h"
 
-#include <iostream>
-#include <windows.h>
-
-using namespace std;
-
 Board::Board() {
     for (int i = 0; i < H; ++i) {
         for (int j = 0; j < W; ++j) {
@@ -79,28 +74,6 @@ int Board::removeLines() {
     return linesRemoved;
 }
 
-void Board::draw(const Block& currentBlock, int x, int y) const {
-    HANDLE hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
-    COORD cursorPosition = {0, 0};
-    SetConsoleCursorPosition(hConsole, cursorPosition);
-
-    const char (*shape)[BlockSize] = currentBlock.getShape();
-
-    for (int i = 0; i < H; ++i) {
-        for (int j = 0; j < W; ++j) {
-            char cell = cells[i][j];
-
-            const int blockRow = i - y;
-            const int blockCol = j - x;
-
-            if (blockRow >= 0 && blockRow < BlockSize &&
-                blockCol >= 0 && blockCol < BlockSize &&
-                shape[blockRow][blockCol] != ' ') {
-                cell = shape[blockRow][blockCol];
-            }
-
-            cout << cell << cell;
-        }
-        cout << endl;
-    }
+char Board::cellAt(int row, int col) const {
+    return cells[row][col];
 }
