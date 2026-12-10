@@ -2,7 +2,6 @@
 
 #include "Block.h"
 
-#include <algorithm>
 #include <chrono>
 #include <conio.h>
 #include <cstdlib>
@@ -102,17 +101,12 @@ void Game::run() {
             board.placeBlock(*currentBlock, x, y);
 
             const int linesRemoved = board.removeLines();
-            if (linesRemoved > 0) {
-                dropDelay = max(
-                    minDropDelay,
-                    dropDelay - speedUpStep * linesRemoved
-                );
-            }
+            stats.addClearedLines(linesRemoved);
 
             spawnBlock();
         }
 
         renderer.draw(board, *currentBlock, x, y);
-        this_thread::sleep_for(chrono::milliseconds(dropDelay));
+        this_thread::sleep_for(chrono::milliseconds(stats.getDropDelay()));
     }
 }
