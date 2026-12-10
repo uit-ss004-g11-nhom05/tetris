@@ -2,22 +2,6 @@
 
 Đồ án cuối kỳ môn **Kỹ năng nghề nghiệp** (SS004.G11.CN1.CNTT), Trường Đại học Công nghệ Thông tin – ĐHQG TP.HCM (UIT).
 
-## Build and Run
-
-Phiên bản hiện tại sử dụng các API đặc thù của Windows và được thiết kế để chạy trên Windows.
-
-Biên dịch bằng MinGW-w64:
-
-```bash
-g++ -static tetris.cpp -o tetris.exe
-```
-
-Chạy game:
-
-```bash
-./tetris.exe
-```
-
 ## Game controls
 
 | Phím | Chức năng |
@@ -40,6 +24,11 @@ Chạy game:
 - Cứ xoá đủ 5 dòng thì lên 1 level.
 - Mỗi level khối rơi nhanh hơn 50 ms (bắt đầu 500 ms, nhanh nhất 100 ms).
 - Điểm, level, số dòng và phím điều khiển hiển thị ở bảng bên phải bàn chơi.
+
+## Tài liệu
+
+- [Thiết kế kỹ thuật](docs/technical-design.md)
+- [Hướng dẫn build](docs/build.md) (MinGW, MSVC, Linux/Wine)
 
 ## Quy trình đóng góp
 
