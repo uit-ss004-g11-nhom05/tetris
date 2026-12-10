@@ -5,8 +5,6 @@
 constexpr int H = 20;
 constexpr int W = 15;
 
-class Block;
-
 class Board {
 private:
     char cells[H][W]{};

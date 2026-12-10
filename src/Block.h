@@ -4,8 +4,6 @@ constexpr int BlockSize = 4;
 
 class Board;
 
-using Shape = char[BlockSize][BlockSize];
-
 class Block {
 protected:
     char shape[BlockSize][BlockSize]{};
