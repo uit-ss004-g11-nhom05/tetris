@@ -106,7 +106,7 @@ void Game::run() {
             spawnBlock();
         }
 
-        renderer.draw(board, *currentBlock, x, y);
+        renderer.draw(board, *currentBlock, x, y, stats);
         this_thread::sleep_for(chrono::milliseconds(stats.getDropDelay()));
     }
 }
