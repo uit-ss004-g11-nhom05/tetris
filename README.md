@@ -2,22 +2,6 @@
 
 Đồ án cuối kỳ môn **Kỹ năng nghề nghiệp** (SS004.G11.CN1.CNTT), Trường Đại học Công nghệ Thông tin – ĐHQG TP.HCM (UIT).
 
-## Build and Run
-
-Phiên bản hiện tại sử dụng các API đặc thù của Windows và được thiết kế để chạy trên Windows.
-
-Biên dịch bằng MinGW-w64:
-
-```bash
-g++ -static tetris.cpp -o tetris.exe
-```
-
-Chạy game:
-
-```bash
-./tetris.exe
-```
-
 ## Game controls
 
 | Phím | Chức năng |
