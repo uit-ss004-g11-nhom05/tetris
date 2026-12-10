@@ -15,6 +15,9 @@ int x, y, b;
 int dropDelay = 500;
 const int minDropDelay = 100;
 const int speedUpStep = 50;
+const int lineScores[] = {0, 100, 300, 500, 800};
+int score = 0;
+int totalLines = 0;
 
 char blocks[][4][4] = {
     {{' ','I',' ',' '},
@@ -147,6 +150,13 @@ void rotateBlock() {
             for (int j = 0; j < 4; j++)
                 currentBlock[i][j] = rotated[i][j];
 }
+void updateStats(int linesRemoved) {
+    if (linesRemoved <= 0)
+        return;
+
+    score += lineScores[min(linesRemoved, 4)];
+    totalLines += linesRemoved;
+}
 int main()
 {
     srand(time(0));
@@ -167,6 +177,7 @@ int main()
         else{
             block2Board();
             int linesRemoved = removeLine();
+            updateStats(linesRemoved);
 
             if (linesRemoved > 0)
                 dropDelay = max(minDropDelay, dropDelay - speedUpStep * linesRemoved);
