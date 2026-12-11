@@ -3,6 +3,7 @@
 #include "Board.h"
 #include "Block.h"
 #include "GameStats.h"
+#include "HighScores.h"
 #include "Renderer.h"
 
 #include <memory>
@@ -13,12 +14,15 @@ private:
     Board board;
     Renderer renderer;
     GameStats stats;
+    HighScores highScores;
     std::unique_ptr<Block> currentBlock;
     int x = 5;
     int y = 1;
 
     void spawnBlock();
     void handleInput(char key);
+    void showStartScreen();
+    void showResults();
 
 public:
     void run();

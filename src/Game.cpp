@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include <iostream>
 #include <memory>
+#include <string>
 #include <thread>
 
 using namespace std;
@@ -80,7 +81,36 @@ void Game::handleInput(char key) {
         currentBlock->rotate(board, x, y);
 }
 
+void Game::showStartScreen() {
+    highScores.load();
+    renderer.drawStartScreen(highScores);
+    getch();
+}
+
+// Hiện điểm khi kết thúc ván; lọt top 5 thì hỏi tên và lưu vào highscore.txt.
+void Game::showResults() {
+    while (kbhit())
+        getch();
+
+    const int score = stats.getScore();
+    const bool newHighScore = highScores.qualifies(score);
+
+    renderer.drawGameOver(score, newHighScore);
+
+    if (newHighScore) {
+        string name;
+        getline(cin, name);
+
+        highScores.add(name, score);
+        highScores.save();
+    }
+
+    renderer.drawResults(highScores);
+    getch();
+}
+
 void Game::run() {
+    showStartScreen();
     spawnBlock();
 
     while (true) {
@@ -109,4 +139,6 @@ void Game::run() {
         renderer.draw(board, *currentBlock, x, y, stats);
         this_thread::sleep_for(chrono::milliseconds(stats.getDropDelay()));
     }
+
+    showResults();
 }

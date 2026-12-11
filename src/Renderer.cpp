@@ -3,7 +3,9 @@
 #include "Block.h"
 #include "Board.h"
 #include "GameStats.h"
+#include "HighScores.h"
 
+#include <cstdlib>
 #include <iostream>
 #include <string>
 #include <windows.h>
@@ -24,6 +26,28 @@ namespace {
             case 8:  return "X     : Drop faster";
             case 9:  return "Q     : Quit";
             default: return "";
+        }
+    }
+
+    void clearScreen() {
+        std::system("cls");
+    }
+
+    void printHighScores(const HighScores& scores) {
+        std::cout << "HIGH SCORES\n";
+
+        if (scores.getEntries().empty()) {
+            std::cout << "  No scores yet\n";
+            return;
+        }
+
+        int rank = 1;
+
+        for (const ScoreEntry& entry : scores.getEntries()) {
+            std::string name = entry.name;
+            name.resize(HighScores::MaxNameLength, ' ');
+
+            std::cout << "  " << rank++ << ". " << name << "  " << entry.score << '\n';
         }
     }
 }
@@ -72,4 +96,28 @@ void Renderer::draw(const Board& board, const Block& block, int x, int y,
     SetConsoleCursorPosition(console, COORD{0, 0});
 
     std::cout << frame << std::flush;
+}
+
+void Renderer::drawStartScreen(const HighScores& scores) const {
+    clearScreen();
+
+    std::cout << "TETRIS - Nhom 05\n\n";
+    printHighScores(scores);
+    std::cout << "\nPress any key to start..." << std::flush;
+}
+
+void Renderer::drawGameOver(int score, bool newHighScore) const {
+    clearScreen();
+
+    std::cout << "GAME OVER\n\n"
+              << "SCORE : " << score << "\n\n";
+
+    if (newHighScore)
+        std::cout << "New high score! Enter your name: " << std::flush;
+}
+
+void Renderer::drawResults(const HighScores& scores) const {
+    std::cout << '\n';
+    printHighScores(scores);
+    std::cout << "\nPress any key to exit..." << std::flush;
 }
