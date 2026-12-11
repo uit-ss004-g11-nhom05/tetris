@@ -16,6 +16,8 @@ tetris/
 │   ├── Renderer.cpp
 │   ├── GameStats.h
 │   ├── GameStats.cpp
+│   ├── HighScores.h
+│   ├── HighScores.cpp
 │   ├── Game.h
 │   ├── Game.cpp
 │   └── main.cpp
@@ -36,6 +38,8 @@ tetris/
 | `Renderer.cpp` | Cài đặt việc dựng và hiển thị khung hình, bao gồm bàn chơi, khối đang rơi và bảng thông tin. |
 | `GameStats.h` | Khai báo lớp `GameStats` lưu điểm, số dòng đã xoá và level. |
 | `GameStats.cpp` | Cài đặt quy tắc tính điểm, lên level và tốc độ rơi. |
+| `HighScores.h` | Khai báo lớp `HighScores` và `ScoreEntry` (tên, điểm). |
+| `HighScores.cpp` | Đọc, sắp xếp, cắt top 5 và ghi điểm cao vào `highscore.txt`. |
 | `Game.h` | Khai báo lớp `Game`, quản lý trạng thái và các thao tác điều phối gameplay. |
 | `Game.cpp` | Cài đặt factory tạo khối, xử lý đầu vào và vòng lặp gameplay. |
 
@@ -45,7 +49,7 @@ Chương trình chạy trên **Windows**: `Renderer.cpp` sử dụng `<windows.h
 
 ## 2. Module Design
 
-Chương trình được tổ chức thành năm module chính: `Block`, `Board`, `Renderer`, `GameStats` và `Game`.
+Chương trình được tổ chức thành sáu module chính: `Block`, `Board`, `Renderer`, `GameStats`, `HighScores` và `Game`.
 
 ### 2.1. Block Module
 
@@ -86,6 +90,7 @@ Các chức năng chính:
 - Dựng toàn bộ khung hình trước khi xuất ra console.
 - Vẽ bảng thông tin (điểm, level, số dòng, phím điều khiển) bên phải bàn chơi.
 - Điều khiển vị trí con trỏ console và hiển thị khung hình.
+- Vẽ màn hình mở đầu (bảng điểm cao) và màn hình kết thúc (điểm, hỏi tên khi lọt top 5, bảng điểm cao).
 
 `Renderer` nhận tham chiếu đến `Board`, `Block`, `GameStats` cùng tọa độ của khối đang rơi. Nó chỉ đọc trạng thái của các đối tượng này và không trực tiếp thay đổi dữ liệu của chúng.
 
@@ -101,6 +106,7 @@ Các chức năng chính:
 - Điều khiển vòng lặp gameplay; tốc độ rơi lấy từ `GameStats`.
 - Đặt khối xuống bàn chơi và khởi tạo khối tiếp theo.
 - Gọi `Renderer` để cập nhật khung hình.
+- Trước khi chơi: đọc `highscore.txt` và hiện màn hình mở đầu. Khi kết thúc ván: nếu điểm lọt top 5 thì hỏi tên, lưu lại rồi hiện bảng điểm cao.
 
 Factory function `createBlock()` được đặt trong anonymous namespace của `Game.cpp`, giới hạn phạm vi sử dụng trong file này. Hàm trả về `OBlock` cho loại khối O và `Block` cho các loại còn lại.
 
@@ -113,6 +119,14 @@ Quản lý điểm số và độ khó của trò chơi.
 - Xoá 1/2/3/4 dòng cùng lúc được 100/300/500/800 điểm.
 - Cứ đủ 5 dòng thì lên 1 level.
 - Thời gian rơi bắt đầu 500 ms, mỗi level giảm 50 ms, nhỏ nhất 100 ms.
+
+### 2.6. HighScores Module
+
+Lưu top 5 điểm cao vào file `highscore.txt` cạnh file chạy, mỗi dòng `<điểm> <tên>` (điểm đứng trước nên tên có thể chứa khoảng trắng).
+
+- File chưa tồn tại thì danh sách rỗng, không báo lỗi; dòng sai định dạng hoặc điểm ≤ 0 bị bỏ qua.
+- Danh sách luôn sắp xếp giảm dần, bằng điểm thì người đạt trước đứng trên, chỉ giữ 5 người.
+- Tên được cắt khoảng trắng hai đầu, tối đa 12 ký tự, để trống thì ghi `Player`.
 
 ## 3. Class Responsibilities
 
@@ -156,6 +170,9 @@ Lớp đảm nhiệm việc dựng và hiển thị khung hình.
 | Member | Description |
 |---|---|
 | `draw(board, block, x, y, stats)` | Dựng và hiển thị bàn chơi, khối đang rơi và bảng thông tin (`const`). |
+| `drawStartScreen(scores)` | Xoá màn hình, in tên game và bảng điểm cao (`const`). |
+| `drawGameOver(score, newHighScore)` | Xoá màn hình, in điểm cuối ván và lời mời nhập tên khi lọt top 5 (`const`). |
+| `drawResults(scores)` | In bảng điểm cao sau khi kết thúc (`const`). |
 
 ### 3.5. Game
 
@@ -170,7 +187,10 @@ Lớp điều phối gameplay.
 | `x`, `y` | Tọa độ của khối hiện tại. |
 | `spawnBlock()` | Tạo khối mới và đặt về vị trí khởi tạo. |
 | `handleInput()` | Xử lý thao tác điều khiển của người chơi. |
-| `run()` | Thực thi vòng lặp gameplay. |
+| `highScores` | Bảng điểm cao đọc từ `highscore.txt`. |
+| `showStartScreen()` | Đọc file điểm cao, hiện màn hình mở đầu và chờ một phím. |
+| `showResults()` | Hiện điểm cuối ván, hỏi tên nếu lọt top 5, lưu file và hiện bảng điểm cao. |
+| `run()` | Thực thi màn hình mở đầu, vòng lặp gameplay và màn hình kết thúc. |
 
 ### 3.6. GameStats
 
@@ -182,6 +202,19 @@ Lớp lưu điểm và độ khó.
 | `addClearedLines(lines)` | Cộng điểm theo số dòng xoá cùng lúc, cập nhật tổng số dòng và level. |
 | `getScore()`, `getTotalLines()`, `getLevel()` | Trả về giá trị hiện tại (`const`). |
 | `getDropDelay()` | Thời gian rơi (ms) theo level: `max(100, 500 - (level - 1) * 50)`. |
+
+### 3.7. HighScores
+
+Lớp lưu và đọc top điểm cao.
+
+| Member | Description |
+|---|---|
+| `path`, `entries` | Đường dẫn file và danh sách tối đa 5 `ScoreEntry`, giảm dần theo điểm (`private`). |
+| `load()` | Đọc file; không có file thì danh sách rỗng. |
+| `save()` | Ghi danh sách ra file, trả về `false` nếu ghi lỗi (`const`). |
+| `qualifies(score)` | Điểm > 0 và chưa đủ 5 người hoặc cao hơn người cuối bảng (`const`). |
+| `add(name, score)` | Chèn đúng thứ hạng, chuẩn hoá tên và giữ tối đa 5 người. |
+| `getEntries()` | Trả về danh sách hiện tại (`const`). |
 
 ## 4. Class Diagram
 
@@ -210,6 +243,9 @@ classDiagram
 
     class Renderer {
         +draw(board, block, x, y, stats) void
+        +drawStartScreen(scores) void
+        +drawGameOver(score, newHighScore) void
+        +drawResults(scores) void
     }
 
     class Game {
@@ -219,6 +255,7 @@ classDiagram
         -int x
         -int y
         -GameStats stats
+        -HighScores highScores
         +run() void
         -spawnBlock() void
         -handleInput(key) void
@@ -235,10 +272,21 @@ classDiagram
         +getDropDelay() int
     }
 
+    class HighScores {
+        -string path
+        -vector~ScoreEntry~ entries
+        +load() void
+        +save() bool
+        +qualifies(score) bool
+        +add(name, score) void
+        +getEntries() const
+    }
+
     Block <|-- OBlock
     Game *-- Board : owns
     Game *-- Renderer : owns
     Game *-- GameStats : owns
+    Game *-- HighScores : owns
     Game *-- Block : owns currentBlock
     Game ..> OBlock : creates
     Game ..> Renderer : uses
@@ -247,6 +295,7 @@ classDiagram
     Renderer ..> Board : reads state
     Renderer ..> Block : reads shape
     Renderer ..> GameStats : reads stats
+    Renderer ..> HighScores : reads entries
 ```
 
 ### Relationships
@@ -255,6 +304,7 @@ classDiagram
 - **Composition:** `Game` sở hữu một đối tượng `Board`.
 - **Composition:** `Game` sở hữu một đối tượng `Renderer`.
 - **Composition:** `Game` sở hữu một đối tượng `GameStats`.
+- **Composition:** `Game` sở hữu một đối tượng `HighScores`.
 - **Composition:** `Game` sở hữu khối hiện tại thông qua `std::unique_ptr<Block>`.
 - **Dependency:** `Game` tạo đối tượng `OBlock` thông qua factory function `createBlock()`.
 - **Dependency:** `Game` sử dụng `Renderer` để hiển thị khung hình.

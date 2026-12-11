@@ -25,6 +25,11 @@
 - Mỗi level khối rơi nhanh hơn 50 ms (bắt đầu 500 ms, nhanh nhất 100 ms).
 - Điểm, level, số dòng và phím điều khiển hiển thị ở bảng bên phải bàn chơi.
 
+## Điểm cao
+
+- Top 5 điểm cao (tên, điểm) lưu trong file `highscore.txt` cạnh file `tetris.exe`, tự tạo ở lần đầu có điểm.
+- Bảng điểm cao hiện ở màn hình mở đầu và khi kết thúc ván; lọt top 5 thì game hỏi tên (tối đa 12 ký tự).
+
 ## Tài liệu
 
 - [Thiết kế kỹ thuật](docs/technical-design.md)
