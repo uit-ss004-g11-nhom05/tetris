@@ -16,6 +16,7 @@ private:
     GameStats stats;
     HighScores highScores;
     std::unique_ptr<Block> currentBlock;
+    std::unique_ptr<Block> nextBlock;
     int x = 5;
     int y = 1;
 
@@ -23,6 +24,7 @@ private:
     void handleInput(char key);
     void showStartScreen();
     void showResults();
+    void play();
 
 public:
     void run();

@@ -88,11 +88,12 @@ Các chức năng chính:
 - Đọc trạng thái hiện tại của `Board` để tạo buffer hiển thị.
 - Vẽ khối đang rơi lên buffer mà không thay đổi trạng thái bàn chơi.
 - Dựng toàn bộ khung hình trước khi xuất ra console.
-- Vẽ bảng thông tin (điểm, level, số dòng, phím điều khiển) bên phải bàn chơi.
+- Vẽ bảng thông tin (điểm, level, số dòng, phím điều khiển, khối tiếp theo ở ô NEXT) bên phải bàn chơi.
+- Tô mỗi loại khối một màu nền riêng (I xanh lơ, O vàng, T tím, S xanh lá, Z đỏ, J xanh dương, L vàng đậm) bằng `SetConsoleTextAttribute`; khung hình được in theo từng đoạn cùng màu.
 - Điều khiển vị trí con trỏ console và hiển thị khung hình.
 - Vẽ màn hình mở đầu (bảng điểm cao) và màn hình kết thúc (điểm, hỏi tên khi lọt top 5, bảng điểm cao).
 
-`Renderer` nhận tham chiếu đến `Board`, `Block`, `GameStats` cùng tọa độ của khối đang rơi. Nó chỉ đọc trạng thái của các đối tượng này và không trực tiếp thay đổi dữ liệu của chúng.
+`Renderer` nhận tham chiếu đến `Board`, khối đang rơi, khối tiếp theo, `GameStats` cùng tọa độ của khối đang rơi. Nó chỉ đọc trạng thái của các đối tượng này và không trực tiếp thay đổi dữ liệu của chúng.
 
 ### 2.4. Game Module
 
@@ -100,11 +101,11 @@ Các chức năng chính:
 
 Các chức năng chính:
 - Sở hữu một đối tượng `Board`, một đối tượng `Renderer` và một đối tượng `GameStats`.
-- Quản lý khối hiện tại bằng `std::unique_ptr<Block>`.
+- Quản lý khối hiện tại và khối tiếp theo bằng `std::unique_ptr<Block>`.
 - Tạo khối mới thông qua factory function `createBlock()`.
 - Xử lý thao tác điều khiển của người chơi.
 - Điều khiển vòng lặp gameplay; tốc độ rơi lấy từ `GameStats`.
-- Đặt khối xuống bàn chơi và khởi tạo khối tiếp theo.
+- Đặt khối xuống bàn chơi, đưa khối tiếp theo vào chơi và tạo ngẫu nhiên khối tiếp theo mới.
 - Gọi `Renderer` để cập nhật khung hình.
 - Trước khi chơi: đọc `highscore.txt` và hiện màn hình mở đầu. Khi kết thúc ván: nếu điểm lọt top 5 thì hỏi tên, lưu lại rồi hiện bảng điểm cao.
 
@@ -169,7 +170,7 @@ Lớp đảm nhiệm việc dựng và hiển thị khung hình.
 
 | Member | Description |
 |---|---|
-| `draw(board, block, x, y, stats)` | Dựng và hiển thị bàn chơi, khối đang rơi và bảng thông tin (`const`). |
+| `draw(board, block, x, y, next, stats)` | Dựng và hiển thị bàn chơi có màu, khối đang rơi và bảng thông tin kèm khối tiếp theo (`const`). |
 | `drawStartScreen(scores)` | Xoá màn hình, in tên game và bảng điểm cao (`const`). |
 | `drawGameOver(score, newHighScore)` | Xoá màn hình, in điểm cuối ván và lời mời nhập tên khi lọt top 5 (`const`). |
 | `drawResults(scores)` | In bảng điểm cao sau khi kết thúc (`const`). |
@@ -190,6 +191,7 @@ Lớp điều phối gameplay.
 | `highScores` | Bảng điểm cao đọc từ `highscore.txt`. |
 | `showStartScreen()` | Đọc file điểm cao, hiện màn hình mở đầu và chờ một phím. |
 | `showResults()` | Hiện điểm cuối ván, hỏi tên nếu lọt top 5, lưu file và hiện bảng điểm cao. |
+| `play()` | Vòng lặp gameplay: đọc hết phím đang chờ mỗi 10 ms, cho khối rơi theo `getDropDelay()` và chỉ vẽ lại khi có thay đổi. Bấm `q` để kết thúc. |
 | `run()` | Thực thi màn hình mở đầu, vòng lặp gameplay và màn hình kết thúc. |
 
 ### 3.6. GameStats
@@ -242,7 +244,7 @@ classDiagram
     }
 
     class Renderer {
-        +draw(board, block, x, y, stats) void
+        +draw(board, block, x, y, next, stats) void
         +drawStartScreen(scores) void
         +drawGameOver(score, newHighScore) void
         +drawResults(scores) void
@@ -252,6 +254,7 @@ classDiagram
         -Board board
         -Renderer renderer
         -unique_ptr~Block~ currentBlock
+        -unique_ptr~Block~ nextBlock
         -int x
         -int y
         -GameStats stats
@@ -259,6 +262,7 @@ classDiagram
         +run() void
         -spawnBlock() void
         -handleInput(key) void
+        -play() void
     }
 
     class GameStats {

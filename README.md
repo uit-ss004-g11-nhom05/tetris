@@ -24,6 +24,7 @@
 - Cứ xoá đủ 5 dòng thì lên 1 level.
 - Mỗi level khối rơi nhanh hơn 50 ms (bắt đầu 500 ms, nhanh nhất 100 ms).
 - Điểm, level, số dòng và phím điều khiển hiển thị ở bảng bên phải bàn chơi.
+- Ô **NEXT** trong bảng bên phải cho xem trước khối sẽ rơi tiếp theo; mỗi loại khối có một màu riêng.
 
 ## Điểm cao
 
