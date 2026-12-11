@@ -14,6 +14,7 @@ private:
     Renderer renderer;
     GameStats stats;
     std::unique_ptr<Block> currentBlock;
+    std::unique_ptr<Block> nextBlock;
     int x = 5;
     int y = 1;
 

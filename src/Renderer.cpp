@@ -13,7 +13,21 @@ namespace {
     constexpr int PanelWidth = 20;
 
     // Bảng thông tin bên phải bàn chơi, mỗi dòng ứng với một hàng của board.
-    std::string panelLine(int row, const GameStats& stats) {
+    std::string panelLine(int row, const GameStats& stats, const Block& next) {
+        constexpr int NextTitleRow = 11;
+
+        if (row > NextTitleRow && row <= NextTitleRow + BlockSize) {
+            const char* shapeRow = next.getShape()[row - NextTitleRow - 1];
+            std::string line;
+
+            for (int j = 0; j < BlockSize; ++j) {
+                line += shapeRow[j];
+                line += shapeRow[j];
+            }
+
+            return line;
+        }
+
         switch (row) {
             case 1:  return "SCORE : " + std::to_string(stats.getScore());
             case 2:  return "LEVEL : " + std::to_string(stats.getLevel());
@@ -23,13 +37,14 @@ namespace {
             case 7:  return "W     : Rotate";
             case 8:  return "X     : Drop faster";
             case 9:  return "Q     : Quit";
+            case NextTitleRow: return "NEXT";
             default: return "";
         }
     }
 }
 
 void Renderer::draw(const Board& board, const Block& block, int x, int y,
-                    const GameStats& stats) const {
+                    const Block& next, const GameStats& stats) const {
     char screen[H][W];
 
     for (int i = 0; i < H; ++i)
@@ -60,7 +75,7 @@ void Renderer::draw(const Board& board, const Block& block, int x, int y,
         }
 
         // Pad đủ PanelWidth để ghi đè hết ký tự cũ của frame trước.
-        std::string panel = panelLine(i, stats);
+        std::string panel = panelLine(i, stats, next);
         panel.resize(PanelWidth, ' ');
         frame.append(PanelGap, ' ');
         frame += panel;
