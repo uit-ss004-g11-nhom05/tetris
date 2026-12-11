@@ -55,13 +55,21 @@ namespace {
 
         return make_unique<Block>(blockShapes[blockType]);
     }
+
+    unique_ptr<Block> createRandomBlock() {
+        const int blockCount = sizeof(blockShapes) / sizeof(blockShapes[0]);
+
+        return createBlock(rand() % blockCount);
+    }
 }
 
+// Khối tiếp theo được chuẩn bị sẵn để hiển thị ở ô NEXT.
 void Game::spawnBlock() {
-    const int blockCount = sizeof(blockShapes) / sizeof(blockShapes[0]);
-    const int blockType = rand() % blockCount;
+    if (!nextBlock)
+        nextBlock = createRandomBlock();
 
-    currentBlock = createBlock(blockType);
+    currentBlock = std::move(nextBlock);
+    nextBlock = createRandomBlock();
 
     x = 5;
     y = 1;
@@ -127,10 +135,9 @@ void Game::run() {
         }
 
         if (needRedraw) {
-            renderer.draw(board, *currentBlock, x, y, stats);
+            renderer.draw(board, *currentBlock, x, y, *nextBlock, stats);
             needRedraw = false;
         }
-
         this_thread::sleep_for(chrono::milliseconds(10));
     }
 }
