@@ -149,11 +149,11 @@ void Game::play() {
         const auto now = clock::now();
         const auto delay = chrono::milliseconds(stats.getDropDelay());
         if (now - lastDrop >= delay) {
-          lastDrop += delay; // giữ chu kỳ, = now sẽ làm time drift
+            lastDrop += delay; // giữ chu kỳ, = now sẽ làm time drift
 
-          // trong trường hợp game tạm treo vì một lý do nào đó, khi quay lại mà quá 1 nhịp: bỏ phần nợ, không rơi bù.
-          if (now - lastDrop >= delay)
-            lastDrop = now;
+            // trong trường hợp game tạm treo vì một lý do nào đó, khi quay lại mà quá 1 nhịp: bỏ phần nợ, không rơi bù.
+            if (now - lastDrop >= delay)
+                lastDrop = now;
 
             const char (*shape)[BlockSize] = currentBlock->getShape();
 
