@@ -12,3 +12,6 @@ obj/
 .idea/
 *.layout
 *.depend
+
+# Runtime data
+highscore.txt
