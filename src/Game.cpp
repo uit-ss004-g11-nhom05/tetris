@@ -12,6 +12,8 @@
 using namespace std;
 
 namespace {
+    constexpr chrono::milliseconds InputPollInterval{10};
+
     const char blockShapes[7][BlockSize][BlockSize] = {
         {{' ','I',' ',' '},
          {' ','I',' ',' '},
@@ -98,21 +100,40 @@ void Game::stepDown() {
 }
 
 void Game::run() {
-    spawnBlock();
+    using Clock = chrono::steady_clock;
 
+    spawnBlock();
+    renderer.draw(board, *currentBlock, x, y, stats);
+
+    auto lastDrop = Clock::now();
+
+    // Đọc phím mỗi InputPollInterval, còn trọng lực chạy theo đồng hồ riêng
+    // (getDropDelay), nên phím được xử lý ngay thay vì chờ hết nhịp rơi.
     while (true) {
-        if (kbhit()) {
+        bool changed = false;
+
+        // Đọc hết các phím đang chờ để input không bị dồn sang các nhịp sau.
+        while (kbhit()) {
             const char key = getch();
 
             if (key == 'q')
-                break;
+                return;
 
             handleInput(key);
+            changed = true;
         }
 
-        stepDown();
+        const auto now = Clock::now();
 
-        renderer.draw(board, *currentBlock, x, y, stats);
-        this_thread::sleep_for(chrono::milliseconds(stats.getDropDelay()));
+        if (now - lastDrop >= chrono::milliseconds(stats.getDropDelay())) {
+            stepDown();
+            lastDrop = now;
+            changed = true;
+        }
+
+        if (changed)
+            renderer.draw(board, *currentBlock, x, y, stats);
+
+        this_thread::sleep_for(InputPollInterval);
     }
 }
