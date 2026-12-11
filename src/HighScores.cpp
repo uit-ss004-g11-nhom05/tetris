@@ -51,7 +51,8 @@ bool HighScores::save() const {
     for (const ScoreEntry& entry : entries)
         file << entry.score << ' ' << entry.name << '\n';
 
-    return static_cast<bool>(file);
+    file.close();
+    return !file.fail();
 }
 
 bool HighScores::qualifies(int score) const {

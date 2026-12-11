@@ -173,7 +173,7 @@ Lớp đảm nhiệm việc dựng và hiển thị khung hình.
 | `draw(board, block, x, y, next, stats)` | Dựng và hiển thị bàn chơi có màu, khối đang rơi và bảng thông tin kèm khối tiếp theo (`const`). |
 | `drawStartScreen(scores)` | Xoá màn hình, in tên game và bảng điểm cao (`const`). |
 | `drawGameOver(score, newHighScore)` | Xoá màn hình, in điểm cuối ván và lời mời nhập tên khi lọt top 5 (`const`). |
-| `drawResults(scores)` | In bảng điểm cao sau khi kết thúc (`const`). |
+| `drawResults(scores, saved)` | In bảng điểm cao sau khi kết thúc; nếu `saved` là `false` thì báo không lưu được file (`const`). |
 
 ### 3.5. Game
 
@@ -247,7 +247,7 @@ classDiagram
         +draw(board, block, x, y, next, stats) void
         +drawStartScreen(scores) void
         +drawGameOver(score, newHighScore) void
-        +drawResults(scores) void
+        +drawResults(scores, saved) void
     }
 
     class Game {

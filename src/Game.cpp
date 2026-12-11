@@ -105,15 +105,17 @@ void Game::showResults() {
 
     renderer.drawGameOver(score, newHighScore);
 
+    bool saved = true;
+
     if (newHighScore) {
         string name;
         getline(cin, name);
 
         highScores.add(name, score);
-        highScores.save();
+        saved = highScores.save();
     }
 
-    renderer.drawResults(highScores);
+    renderer.drawResults(highScores, saved);
     getch();
 }
 

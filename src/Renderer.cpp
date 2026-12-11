@@ -185,8 +185,12 @@ void Renderer::drawGameOver(int score, bool newHighScore) const {
         std::cout << "New high score! Enter your name: " << std::flush;
 }
 
-void Renderer::drawResults(const HighScores& scores) const {
+void Renderer::drawResults(const HighScores& scores, bool saved) const {
     std::cout << '\n';
+
+    if (!saved)
+        std::cout << "Could not save to highscore.txt, this score will be lost after exit.\n\n";
+
     printHighScores(scores);
     std::cout << "\nPress any key to exit..." << std::flush;
 }
