@@ -87,28 +87,43 @@ namespace {
         frame.append(std::string(std::max(0, PanelWidth - used), ' '));
     }
 
-    // In khung hình theo từng đoạn cùng màu, đổi màu bằng SetConsoleTextAttribute.
-    void print(const Frame& frame) {
-        HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE);
-        SetConsoleCursorPosition(console, COORD{0, 0});
-
-        size_t start = 0;
-
-        for (size_t i = 1; i <= frame.text.size(); ++i) {
-            if (i < frame.text.size() && frame.colors[i] == frame.colors[start])
-                continue;
-
-            SetConsoleTextAttribute(console, frame.colors[start]);
-            std::cout.write(frame.text.data() + start, i - start);
-            std::cout.flush();
-            start = i;
-        }
-
-        SetConsoleTextAttribute(console, TextColor);
-    }
-
     void clearScreen() {
         std::system("cls");
+    }
+
+    void print(const Frame& frame) {
+        HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE);
+
+        static SHORT top = -1;
+        if (top < 0) {
+            clearScreen(); // bỏ màn hình bắt đầu (bảng điểm) trước khi vào ván
+            CONSOLE_SCREEN_BUFFER_INFO info;
+            GetConsoleScreenBufferInfo(console, &info);
+            top = info.dwCursorPosition.Y;
+            std::cout << std::string(H, '\n') << std::flush; // chừa chỗ cho bàn chơi (đẩy con trỏ xuống cùng)
+        }
+        constexpr int RowWidth = W * 2 + PanelGap + PanelWidth;
+        std::vector<CHAR_INFO> buffer;
+
+        // dựng frame -> back buffer
+        for (size_t i = 0; i < frame.text.size(); ++i) {
+            if (frame.text[i] == '\n')
+                continue;
+
+            CHAR_INFO ch{};
+            ch.Char.AsciiChar = frame.text[i];
+            ch.Attributes = frame.colors[i];
+            buffer.push_back(ch);
+        }
+
+        // vùng sẽ nhận bàn chơi: từ cột 0, dòng top, rộng RowWidth, cao H
+        const SHORT bottom = static_cast<SHORT>(top + H - 1);
+        SMALL_RECT region{0, top, RowWidth - 1, bottom};
+        const COORD bufferSize{RowWidth, H};
+        const COORD bufferStart{0, 0};       // lấy dữ liệu từ ô đầu tiên
+
+        // paste back buffer -> console screen buffer
+        WriteConsoleOutputA(console, buffer.data(), bufferSize, bufferStart, &region);
     }
 
     void printHighScores(const HighScores& scores) {
