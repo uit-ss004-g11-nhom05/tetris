@@ -45,7 +45,7 @@ tetris/
 
 ### Platform
 
-Chương trình chạy trên **Windows**: `Renderer.cpp` sử dụng `<windows.h>` để điều khiển vị trí con trỏ console, trong khi `Game.cpp` sử dụng `<conio.h>` để đọc phím không chặn (`kbhit()`, `getch()`).
+Chương trình chạy trên **Windows**: `Renderer.cpp` sử dụng `<windows.h>` để ghi khung hình lên console bằng `WriteConsoleOutputA`, trong khi `Game.cpp` sử dụng `<conio.h>` để đọc phím không chặn (`kbhit()`, `getch()`).
 
 ## 2. Module Design
 
@@ -89,8 +89,8 @@ Các chức năng chính:
 - Vẽ khối đang rơi lên buffer mà không thay đổi trạng thái bàn chơi.
 - Dựng toàn bộ khung hình trước khi xuất ra console.
 - Vẽ bảng thông tin (điểm, level, số dòng, phím điều khiển, khối tiếp theo ở ô NEXT) bên phải bàn chơi.
-- Tô mỗi loại khối một màu nền riêng (I xanh lơ, O vàng, T tím, S xanh lá, Z đỏ, J xanh dương, L vàng đậm) bằng `SetConsoleTextAttribute`; khung hình được in theo từng đoạn cùng màu.
-- Điều khiển vị trí con trỏ console và hiển thị khung hình.
+- Tô mỗi loại khối một màu nền riêng (I xanh lơ, O vàng, T tím, S xanh lá, Z đỏ, J xanh dương, L vàng đậm); màu nằm sẵn trong từng ô của buffer (thuộc tính `Attributes` của `CHAR_INFO`).
+- Dựng khung hình vào back buffer `std::vector<CHAR_INFO>` (mỗi ô gồm ký tự và màu) rồi dán lên console bằng lệnh `WriteConsoleOutputA` (double buffering). Con trỏ console không cần di chuyển trong quá trình render, hạn chế hiện tượng nhấp nháy giao diện khi con trỏ đang bật chế độ nhấp nháy.
 - Vẽ màn hình mở đầu (bảng điểm cao) và màn hình kết thúc (điểm, hỏi tên khi lọt top 5, bảng điểm cao).
 
 `Renderer` nhận tham chiếu đến `Board`, khối đang rơi, khối tiếp theo, `GameStats` cùng tọa độ của khối đang rơi. Nó chỉ đọc trạng thái của các đối tượng này và không trực tiếp thay đổi dữ liệu của chúng.
