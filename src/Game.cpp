@@ -80,6 +80,23 @@ void Game::handleInput(char key) {
         currentBlock->rotate(board, x, y);
 }
 
+// Trọng lực: khối rơi xuống 1 ô, chạm đáy thì cố định, xoá dòng và sinh khối mới.
+void Game::stepDown() {
+    const char (*shape)[BlockSize] = currentBlock->getShape();
+
+    if (board.isValidPlacement(shape, x, y + 1)) {
+        ++y;
+        return;
+    }
+
+    board.placeBlock(*currentBlock, x, y);
+
+    const int linesRemoved = board.removeLines();
+    stats.addClearedLines(linesRemoved);
+
+    spawnBlock();
+}
+
 void Game::run() {
     spawnBlock();
 
@@ -93,18 +110,7 @@ void Game::run() {
             handleInput(key);
         }
 
-        const char (*shape)[BlockSize] = currentBlock->getShape();
-
-        if (board.isValidPlacement(shape, x, y + 1)) {
-            ++y;
-        } else {
-            board.placeBlock(*currentBlock, x, y);
-
-            const int linesRemoved = board.removeLines();
-            stats.addClearedLines(linesRemoved);
-
-            spawnBlock();
-        }
+        stepDown();
 
         renderer.draw(board, *currentBlock, x, y, stats);
         this_thread::sleep_for(chrono::milliseconds(stats.getDropDelay()));

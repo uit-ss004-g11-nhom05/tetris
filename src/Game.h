@@ -19,6 +19,7 @@ private:
 
     void spawnBlock();
     void handleInput(char key);
+    void stepDown();
 
 public:
     void run();
