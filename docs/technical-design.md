@@ -84,10 +84,11 @@ Các chức năng chính:
 - Đọc trạng thái hiện tại của `Board` để tạo buffer hiển thị.
 - Vẽ khối đang rơi lên buffer mà không thay đổi trạng thái bàn chơi.
 - Dựng toàn bộ khung hình trước khi xuất ra console.
-- Vẽ bảng thông tin (điểm, level, số dòng, phím điều khiển) bên phải bàn chơi.
+- Vẽ bảng thông tin (điểm, level, số dòng, phím điều khiển, khối tiếp theo ở ô NEXT) bên phải bàn chơi.
+- Tô mỗi loại khối một màu nền riêng (I xanh lơ, O vàng, T tím, S xanh lá, Z đỏ, J xanh dương, L vàng đậm) bằng `SetConsoleTextAttribute`; khung hình được in theo từng đoạn cùng màu.
 - Điều khiển vị trí con trỏ console và hiển thị khung hình.
 
-`Renderer` nhận tham chiếu đến `Board`, `Block`, `GameStats` cùng tọa độ của khối đang rơi. Nó chỉ đọc trạng thái của các đối tượng này và không trực tiếp thay đổi dữ liệu của chúng.
+`Renderer` nhận tham chiếu đến `Board`, khối đang rơi, khối tiếp theo, `GameStats` cùng tọa độ của khối đang rơi. Nó chỉ đọc trạng thái của các đối tượng này và không trực tiếp thay đổi dữ liệu của chúng.
 
 ### 2.4. Game Module
 
@@ -95,11 +96,11 @@ Các chức năng chính:
 
 Các chức năng chính:
 - Sở hữu một đối tượng `Board`, một đối tượng `Renderer` và một đối tượng `GameStats`.
-- Quản lý khối hiện tại bằng `std::unique_ptr<Block>`.
+- Quản lý khối hiện tại và khối tiếp theo bằng `std::unique_ptr<Block>`.
 - Tạo khối mới thông qua factory function `createBlock()`.
 - Xử lý thao tác điều khiển của người chơi.
 - Điều khiển vòng lặp gameplay; tốc độ rơi lấy từ `GameStats`.
-- Đặt khối xuống bàn chơi và khởi tạo khối tiếp theo.
+- Đặt khối xuống bàn chơi, đưa khối tiếp theo vào chơi và tạo ngẫu nhiên khối tiếp theo mới.
 - Gọi `Renderer` để cập nhật khung hình.
 
 Factory function `createBlock()` được đặt trong anonymous namespace của `Game.cpp`, giới hạn phạm vi sử dụng trong file này. Hàm trả về `OBlock` cho loại khối O và `Block` cho các loại còn lại.
@@ -155,7 +156,7 @@ Lớp đảm nhiệm việc dựng và hiển thị khung hình.
 
 | Member | Description |
 |---|---|
-| `draw(board, block, x, y, stats)` | Dựng và hiển thị bàn chơi, khối đang rơi và bảng thông tin (`const`). |
+| `draw(board, block, x, y, next, stats)` | Dựng và hiển thị bàn chơi có màu, khối đang rơi và bảng thông tin kèm khối tiếp theo (`const`). |
 
 ### 3.5. Game
 
@@ -209,13 +210,14 @@ classDiagram
     }
 
     class Renderer {
-        +draw(board, block, x, y, stats) void
+        +draw(board, block, x, y, next, stats) void
     }
 
     class Game {
         -Board board
         -Renderer renderer
         -unique_ptr~Block~ currentBlock
+        -unique_ptr~Block~ nextBlock
         -int x
         -int y
         -GameStats stats
