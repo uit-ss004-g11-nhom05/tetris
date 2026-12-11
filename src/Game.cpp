@@ -89,32 +89,55 @@ void Game::handleInput(char key) {
 }
 
 void Game::run() {
+    using clock = chrono::steady_clock;
+
     spawnBlock();
 
+    auto lastDrop = clock::now();
+    bool needRedraw = true;
+
     while (true) {
-        if (kbhit()) {
+        while (kbhit()) { // đọc hết phím đang chờ.
+
             const char key = getch();
 
             if (key == 'q')
-                break;
+                return;
 
             handleInput(key);
+            needRedraw = true;
         }
 
-        const char (*shape)[BlockSize] = currentBlock->getShape();
+        // khối rơi sau khi hết thời gian lơ lửng theo level hiện tại.
+        const auto now = clock::now();
+        const auto delay = chrono::milliseconds(stats.getDropDelay());
+        if (now - lastDrop >= delay) {
+          lastDrop += delay; // giữ chu kỳ, = now sẽ làm time drift
 
-        if (board.isValidPlacement(shape, x, y + 1)) {
-            ++y;
-        } else {
-            board.placeBlock(*currentBlock, x, y);
+          // trong trường hợp game tạm treo vì một lý do nào đó, khi quay lại mà quá 1 nhịp: bỏ phần nợ, không rơi bù.
+          if (now - lastDrop >= delay)
+            lastDrop = now;
 
-            const int linesRemoved = board.removeLines();
-            stats.addClearedLines(linesRemoved);
+            const char (*shape)[BlockSize] = currentBlock->getShape();
 
-            spawnBlock();
+            if (board.isValidPlacement(shape, x, y + 1)) {
+                ++y;
+            } else {
+                board.placeBlock(*currentBlock, x, y);
+
+                const int linesRemoved = board.removeLines();
+                stats.addClearedLines(linesRemoved);
+
+                spawnBlock();
+            }
+
+            needRedraw = true;
         }
 
-        renderer.draw(board, *currentBlock, x, y, *nextBlock, stats);
-        this_thread::sleep_for(chrono::milliseconds(stats.getDropDelay()));
+        if (needRedraw) {
+            renderer.draw(board, *currentBlock, x, y, *nextBlock, stats);
+            needRedraw = false;
+        }
+        this_thread::sleep_for(chrono::milliseconds(10));
     }
 }
