@@ -14,6 +14,7 @@ private:
 
 public:
     void addClearedLines(int linesRemoved);
+    void reset();
 
     int getScore() const { return score; }
     int getTotalLines() const { return totalLines; }

@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 #include <windows.h>
+#include <conio.h>
 
 namespace {
     constexpr int PanelGap = 3;
@@ -94,14 +95,10 @@ namespace {
     void print(const Frame& frame) {
         HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE);
 
-        static SHORT top = -1;
-        if (top < 0) {
-            clearScreen(); // bỏ màn hình bắt đầu (bảng điểm) trước khi vào ván
-            CONSOLE_SCREEN_BUFFER_INFO info;
-            GetConsoleScreenBufferInfo(console, &info);
-            top = info.dwCursorPosition.Y;
-            std::cout << std::string(H, '\n') << std::flush; // chừa chỗ cho bàn chơi (đẩy con trỏ xuống cùng)
-        }
+        // màn hình luôn được xoá trước ván (ván đầu: frame phủ kín vùng bàn chơi,
+        // ván chơi lại: askRestart() đã cls) nên bàn chơi luôn bắt đầu từ dòng 0.
+        constexpr SHORT top = 0;
+
         constexpr int RowWidth = W * 2 + PanelGap + PanelWidth;
         std::vector<CHAR_INFO> buffer;
 
@@ -120,10 +117,12 @@ namespace {
         const SHORT bottom = static_cast<SHORT>(top + H - 1);
         SMALL_RECT region{0, top, RowWidth - 1, bottom};
         const COORD bufferSize{RowWidth, H};
-        const COORD bufferStart{0, 0};       // lấy dữ liệu từ ô đầu tiên
+        const COORD bufferStart{0, 0}; // lấy dữ liệu từ ô đầu tiên
 
-        // paste back buffer -> console screen buffer
+        // back buffer -> console screen buffer
         WriteConsoleOutputA(console, buffer.data(), bufferSize, bufferStart, &region);
+
+        SetConsoleCursorPosition(console, COORD{0, H});
     }
 
     void printHighScores(const HighScores& scores) {
@@ -193,7 +192,7 @@ void Renderer::drawStartScreen(const HighScores& scores) const {
 void Renderer::drawGameOver(int score, bool newHighScore) const {
     clearScreen();
 
-    std::cout << "GAME OVER\n\n"
+    std::cout << "GAME OVER!\n\n"
               << "SCORE : " << score << "\n\n";
 
     if (newHighScore)
@@ -207,5 +206,21 @@ void Renderer::drawResults(const HighScores& scores, bool saved) const {
         std::cout << "Could not save to highscore.txt, this score will be lost after exit.\n\n";
 
     printHighScores(scores);
-    std::cout << "\nPress any key to exit..." << std::flush;
+}
+
+bool Renderer::askRestart() const {
+std::cout << "\n------------------------\n"
+          << "  [R] Replay   [Q] Quit\n"
+          << "------------------------\n" << std::flush;
+
+    while (true) {
+        const int key = getch();
+
+        if (key == 'r' || key == 'R') {
+            clearScreen();
+            return true;
+        }
+        if (key == 'q' || key == 'Q')
+            return false;
+    }
 }
