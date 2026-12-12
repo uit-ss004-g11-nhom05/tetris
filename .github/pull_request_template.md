@@ -4,7 +4,7 @@
 Closes #
 
 ## Đã kiểm tra
-- [ ] Build được trên Windows (`g++ tetris.cpp -o tetris.exe`)
+- [ ] Build được trên Windows (`g++ -std=c++17 src/*.cpp -o tetris.exe`)
 - [ ] Chơi thử phần vừa sửa
 - [ ] Không còn code thừa, debug
 
