@@ -178,7 +178,7 @@ void Game::play() {
         }
 
         if (needRedraw) {
-            renderer.draw(board, *currentBlock, x, y, *nextBlock, stats);
+            renderer.draw(board, *currentBlock, x, y, *nextBlock, stats, paused);
             needRedraw = false;
         }
         this_thread::sleep_for(chrono::milliseconds(10));
