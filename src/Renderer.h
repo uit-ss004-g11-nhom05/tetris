@@ -13,4 +13,6 @@ public:
     void drawStartScreen(const HighScores& scores) const;
     void drawGameOver(int score, bool newHighScore) const;
     void drawResults(const HighScores& scores, bool saved) const;
+
+    bool askRestart() const;
 };
