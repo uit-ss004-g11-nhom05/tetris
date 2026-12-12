@@ -60,10 +60,10 @@ namespace {
             case 2:  return "LEVEL : " + std::to_string(stats.getLevel());
             case 3:  return "LINES : " + std::to_string(stats.getTotalLines());
             case 5:  return "CONTROLS";
-            case 6:  return "A / D : Move";
-            case 7:  return "W     : Rotate";
-            case 8:  return "X     : Drop faster";
-            case 9:  return "Q     : Quit";
+            case 6: return "A / D / <- -> : Move";
+            case 7: return "W / Up        : Rotate";
+            case 8: return "X / Down      : Drop faster";
+            case 9: return "Q             : Quit";
             case NextTitleRow: return "NEXT";
             default: return "";
         }

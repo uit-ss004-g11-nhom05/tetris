@@ -136,12 +136,22 @@ void Game::play() {
     while (true) {
         while (kbhit()) { // đọc hết phím đang chờ.
 
-            const char key = getch();
+          const int key = getch();
 
-            if (key == 'q')
-                return;
-
-            handleInput(key);
+      // Phim mui ten: getch() tra ve 0 hoac 224 truoc, roi moi den ma phim
+      if (key == 0 || key == 224) {
+        const int arrow = getch();
+        if (arrow == 75) handleInput('a'); // Trai
+        else if (arrow == 77) handleInput('d'); // Phai
+        else if (arrow == 72) handleInput('w'); // Xoay
+        else if (arrow == 80) handleInput('x'); // Roi nhanh
+        } 
+        else 
+        {
+        if (key == 'q') 
+        return;
+        handleInput(static_cast<char>(key));
+        }
             needRedraw = true;
         }
 
