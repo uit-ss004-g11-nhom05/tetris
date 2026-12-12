@@ -1,7 +1,7 @@
 #include "Game.h"
 
 #include "Block.h"
-
+#include "Audio.h"
 #include <chrono>
 #include <conio.h>
 #include <cstdlib>
@@ -120,6 +120,7 @@ void Game::showResults() {
 }
 
 void Game::run() {
+    Audio::playStart();
     showStartScreen();
     play();
     showResults();
@@ -163,6 +164,9 @@ void Game::play() {
                 board.placeBlock(*currentBlock, x, y);
 
                 const int linesRemoved = board.removeLines();
+                if (linesRemoved > 0) {
+                Audio::playClearLine();
+            }
                 stats.addClearedLines(linesRemoved);
 
                 spawnBlock();
