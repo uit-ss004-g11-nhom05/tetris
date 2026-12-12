@@ -23,7 +23,7 @@ private:
 
     bool spawnBlock(); // return true nếu spawn thành công, false nếu game over
     void handleInput(char key);
-    void showStartScreen();
+    bool showStartScreen();
     void showResults();
     void play();
     void reset();

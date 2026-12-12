@@ -186,7 +186,9 @@ void Renderer::drawStartScreen(const HighScores& scores) const {
 
     std::cout << "TETRIS - Nhom 05\n\n";
     printHighScores(scores);
-    std::cout << "\nPress any key to start..." << std::flush;
+    std::cout << "\n------------------------\n"
+        << "  [P] Play   [Q] Quit\n"
+        << "------------------------\n" << std::flush;
 }
 
 void Renderer::drawGameOver(int score, bool newHighScore) const {
