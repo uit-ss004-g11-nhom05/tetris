@@ -41,3 +41,21 @@
 Các thành viên vui lòng đọc [CONTRIBUTING.md](CONTRIBUTING.md) để nắm rõ quy trình làm việc và đóng góp vào dự án.
 
 Theo dõi công việc và tiến độ dự án tại [GitHub Projects](https://github.com/orgs/uit-ss004-g11-nhom05/projects/1).
+
+## Thành viên và vai trò
+
+| STT | Họ và tên | MSSV | Vai trò |
+|---|---|---|---|
+| 1 | Nguyễn Lâm Thanh Quý | 26730127 | Trưởng nhóm: điều phối, quản lý GitHub Projects, review code, tổng hợp và nộp bài |
+| 2 | Dương Thanh Quý | 23730041 | Lập trình chính phần lõi game |
+| 3 | Lưu Khoa Học | 26730102 | Lập trình chính phần lõi game, quản lý kho Git |
+| 4 | Lê Thị Len | 26730110 | Lập trình tính năng phụ (âm thanh), trình bày LaTeX trên Overleaf |
+| 5 | Đinh Quốc Trung | 22730100 | Lập trình tính năng phụ (High Score), soạn hợp đồng nhóm |
+
+## Quy tắc làm việc nhóm
+
+- Quyết định chung được thông qua khi có ít nhất 4/5 thành viên đồng ý.
+- Phản hồi tin nhắn quan trọng trong 12–24 giờ; báo trước ít nhất 12 tiếng nếu trễ hạn.
+- Mỗi tính năng làm trên một nhánh riêng, gộp vào `main` qua Pull Request và được ít nhất 1 thành viên khác xem lại.
+- Tiến độ công việc được theo dõi trên GitHub Projects; trao đổi và họp nhóm trên Slack.
+- Chi tiết đầy đủ xem trong hợp đồng nhóm ở báo cáo `Nhom05.pdf`.
