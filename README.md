@@ -11,6 +11,7 @@
 | `x` | Di chuyển xuống nhanh |
 | `w` | Xoay khối 90° theo chiều kim đồng hồ |
 | `q` | Thoát game |
+| `p` | Tạm dừng / tiếp tục game |
 
 ## Tính điểm và level
 
