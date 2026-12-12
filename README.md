@@ -6,10 +6,10 @@
 
 | Phím | Chức năng |
 |---|---|
-| `a` | Di chuyển sang trái |
-| `d` | Di chuyển sang phải |
-| `x` | Di chuyển xuống nhanh |
-| `w` | Xoay khối 90° theo chiều kim đồng hồ |
+| `a` / `←` | Di chuyển sang trái |
+| `d` / `→` | Di chuyển sang phải |
+| `x` / `↓` | Di chuyển xuống nhanh |
+| `w` / `↑` | Xoay khối 90° theo chiều kim đồng hồ |
 | `q` | Thoát game |
 
 ## Tính điểm và level
