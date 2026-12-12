@@ -54,11 +54,12 @@ namespace {
         }
     };
 
-    std::string panelText(int row, const GameStats& stats) {
+    std::string panelText(int row, const GameStats& stats, bool paused) {
         switch (row) {
             case 1:  return "SCORE : " + std::to_string(stats.getScore());
             case 2:  return "LEVEL : " + std::to_string(stats.getLevel());
             case 3:  return "LINES : " + std::to_string(stats.getTotalLines());
+            case 4:  return paused ? ">> PAUSED (P) <<" : "";
             case 5:  return "CONTROLS";
             case 6:  return "A / D : Move";
             case 7:  return "W     : Rotate";
@@ -70,7 +71,7 @@ namespace {
     }
 
     // Bảng thông tin bên phải bàn chơi, mỗi dòng ứng với một hàng của board.
-    void appendPanelLine(Frame& frame, int row, const GameStats& stats, const Block& next) {
+    void appendPanelLine(Frame& frame, int row, const GameStats& stats, const Block& next, bool paused) {
         const size_t start = frame.text.size();
 
         if (row > NextTitleRow && row <= NextTitleRow + BlockSize) {
@@ -79,7 +80,7 @@ namespace {
             for (int j = 0; j < BlockSize; ++j)
                 frame.appendCell(shapeRow[j]);
         } else {
-            frame.append(panelText(row, stats));
+            frame.append(panelText(row, stats, paused));
         }
 
         // Pad đủ PanelWidth để ghi đè hết ký tự cũ của frame trước.
@@ -146,7 +147,7 @@ namespace {
 }
 
 void Renderer::draw(const Board& board, const Block& block, int x, int y,
-                    const Block& next, const GameStats& stats) const {
+                    const Block& next, const GameStats& stats, bool paused) const {
     char screen[H][W];
 
     for (int i = 0; i < H; ++i)
@@ -175,7 +176,7 @@ void Renderer::draw(const Board& board, const Block& block, int x, int y,
             frame.appendCell(screen[i][j]);
 
         frame.append(std::string(PanelGap, ' '));
-        appendPanelLine(frame, i, stats, next);
+        appendPanelLine(frame, i, stats, next, paused);
         frame.append("\n");
     }
 

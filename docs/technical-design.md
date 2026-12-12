@@ -104,6 +104,7 @@ Các chức năng chính:
 - Quản lý khối hiện tại và khối tiếp theo bằng `std::unique_ptr<Block>`.
 - Tạo khối mới thông qua factory function `createBlock()`.
 - Xử lý thao tác điều khiển của người chơi.
+- Tạm dừng / tiếp tục game bằng phím `p`: khi `paused` bật, bỏ qua các phím điều khiển và không cho khối rơi.
 - Điều khiển vòng lặp gameplay; tốc độ rơi lấy từ `GameStats`.
 - Đặt khối xuống bàn chơi, đưa khối tiếp theo vào chơi và tạo ngẫu nhiên khối tiếp theo mới.
 - Gọi `Renderer` để cập nhật khung hình.
@@ -170,7 +171,7 @@ Lớp đảm nhiệm việc dựng và hiển thị khung hình.
 
 | Member | Description |
 |---|---|
-| `draw(board, block, x, y, next, stats)` | Dựng và hiển thị bàn chơi có màu, khối đang rơi và bảng thông tin kèm khối tiếp theo (`const`). |
+| `draw(board, block, x, y, next, stats, paused)` | Dựng và hiển thị bàn chơi có màu, khối đang rơi và bảng thông tin kèm khối tiếp theo; hiện `>> PAUSED (P) <<` khi `paused` là `true` (`const`). |
 | `drawStartScreen(scores)` | Xoá màn hình, in tên game và bảng điểm cao (`const`). |
 | `drawGameOver(score, newHighScore)` | Xoá màn hình, in điểm cuối ván và lời mời nhập tên khi lọt top 5 (`const`). |
 | `drawResults(scores, saved)` | In bảng điểm cao sau khi kết thúc; nếu `saved` là `false` thì báo không lưu được file (`const`). |
@@ -186,6 +187,7 @@ Lớp điều phối gameplay.
 | `stats` | Điểm, số dòng, level và tốc độ rơi hiện tại. |
 | `currentBlock` | Con trỏ sở hữu độc quyền đến khối hiện tại. |
 | `x`, `y` | Tọa độ của khối hiện tại. |
+| `paused` | `true` khi game đang tạm dừng; bật/tắt bằng phím `p` trong `handleInput()`. |
 | `spawnBlock()` | Tạo khối mới và đặt về vị trí khởi tạo. |
 | `handleInput()` | Xử lý thao tác điều khiển của người chơi. |
 | `highScores` | Bảng điểm cao đọc từ `highscore.txt`. |
@@ -244,7 +246,7 @@ classDiagram
     }
 
     class Renderer {
-        +draw(board, block, x, y, next, stats) void
+        +draw(board, block, x, y, next, stats, paused) void
         +drawStartScreen(scores) void
         +drawGameOver(score, newHighScore) void
         +drawResults(scores, saved) void
@@ -257,6 +259,7 @@ classDiagram
         -unique_ptr~Block~ nextBlock
         -int x
         -int y
+        -bool paused
         -GameStats stats
         -HighScores highScores
         +run() void
