@@ -77,6 +77,12 @@ void Game::spawnBlock() {
 }
 
 void Game::handleInput(char key) {
+    if (key == 'p' || key == 'P') {
+        paused = !paused;
+        return;
+    }
+    if (paused)
+        return;
     const char (*shape)[BlockSize] = currentBlock->getShape();
 
     if (key == 'a' && board.isValidPlacement(shape, x - 1, y))
@@ -148,7 +154,7 @@ void Game::play() {
         // khối rơi sau khi hết thời gian lơ lửng theo level hiện tại.
         const auto now = clock::now();
         const auto delay = chrono::milliseconds(stats.getDropDelay());
-        if (now - lastDrop >= delay) {
+        if (!paused && now - lastDrop >= delay) {
             lastDrop += delay; // giữ chu kỳ, = now sẽ làm time drift
 
             // trong trường hợp game tạm treo vì một lý do nào đó, khi quay lại mà quá 1 nhịp: bỏ phần nợ, không rơi bù.
