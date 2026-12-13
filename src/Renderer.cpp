@@ -63,7 +63,8 @@ namespace {
             case 6: return "A / D / <- -> : Move";
             case 7: return "W / Up        : Rotate";
             case 8: return "X / Down      : Drop faster";
-            case 9: return "Q             : Quit";
+            case 9: return "Space         : Hard Drop";
+            case 10: return "Q             : Quit";
             case NextTitleRow: return "NEXT";
             default: return "";
         }

@@ -10,6 +10,7 @@
 | `d` / `→` | Di chuyển sang phải |
 | `x` / `↓` | Di chuyển xuống nhanh |
 | `w` / `↑` | Xoay khối 90° theo chiều kim đồng hồ |
+| `Space` | Thả khối ngay xuống vị trí bóng mờ (Hard Drop) |
 | `q` | Thoát game |
 
 ## Tính điểm và level
