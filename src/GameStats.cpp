@@ -19,3 +19,9 @@ void GameStats::addClearedLines(int linesRemoved) {
 int GameStats::getDropDelay() const {
     return std::max(minDropDelay, baseDropDelay - (level - 1) * speedUpStep);
 }
+
+void GameStats::reset() {
+    score = 0;
+    totalLines = 0;
+    level = 1;
+}

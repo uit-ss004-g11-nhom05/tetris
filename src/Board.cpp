@@ -10,6 +10,7 @@ Board::Board() {
         }
     }
 }
+
 bool Board::isValidPlacement(const char shape[BlockSize][BlockSize], int x, int y) const {
     for (int i = 0; i < BlockSize; ++i) {
         for (int j = 0; j < BlockSize; ++j) {
@@ -76,4 +77,10 @@ int Board::removeLines() {
 
 char Board::cellAt(int row, int col) const {
     return cells[row][col];
+}
+
+void Board::reset() {
+    for (int i = 0; i < H; ++i)
+        for (int j = 0; j < W; ++j)
+            cells[i][j] = (i == 0 || i == H - 1 || j == 0 || j == W - 1) ? '#' : ' ';
 }

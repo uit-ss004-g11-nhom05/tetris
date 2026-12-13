@@ -65,7 +65,7 @@ namespace {
 }
 
 // Khối tiếp theo được chuẩn bị sẵn để hiển thị ở ô NEXT.
-void Game::spawnBlock() {
+bool Game::spawnBlock() {
     if (!nextBlock)
         nextBlock = createRandomBlock();
 
@@ -74,6 +74,8 @@ void Game::spawnBlock() {
 
     x = 5;
     y = 1;
+
+    return board.isValidPlacement(currentBlock->getShape(), x, y);
 }
 
 void Game::handleInput(char key) {
@@ -116,19 +118,40 @@ void Game::showResults() {
     }
 
     renderer.drawResults(highScores, saved);
-    getch();
+}
+
+void Game::reset() {
+    board.reset();
+    stats.reset();
+    currentBlock.reset();
+    nextBlock.reset();
+    x = 5;
+    y = 1;
 }
 
 void Game::run() {
     showStartScreen();
-    play();
-    showResults();
+
+    while (true) {
+        gameOver = false;
+        play();
+
+        if (!gameOver) // thoát giữa ván bằng 'q'
+            break;
+
+        showResults();
+
+        if (!renderer.askRestart()) // R?
+            break;
+
+        reset(); // reset board + stats
+    }
 }
 
 void Game::play() {
     using clock = chrono::steady_clock;
 
-    spawnBlock();
+    spawnBlock(); // bàn trống nên luôn spawn được
 
     auto lastDrop = clock::now();
     bool needRedraw = true;
@@ -165,7 +188,13 @@ void Game::play() {
                 const int linesRemoved = board.removeLines();
                 stats.addClearedLines(linesRemoved);
 
-                spawnBlock();
+                if (!spawnBlock()) {
+                    // block out: khối mới không còn chỗ -> ẩn nó đi, chỉ hiện đống gạch
+                    renderer.draw(board, *currentBlock, x, -BlockSize, *nextBlock, stats);
+                    this_thread::sleep_for(chrono::milliseconds(800));
+                    gameOver = true;
+                    return;
+                }
             }
 
             needRedraw = true;
