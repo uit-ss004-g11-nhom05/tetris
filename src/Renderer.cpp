@@ -61,10 +61,10 @@ namespace {
             case 2:  return "LEVEL : " + std::to_string(stats.getLevel());
             case 3:  return "LINES : " + std::to_string(stats.getTotalLines());
             case 5:  return "CONTROLS";
-            case 6:  return "A / D : Move";
-            case 7:  return "W     : Rotate";
-            case 8:  return "X     : Drop faster";
-            case 9:  return "Q     : Quit";
+            case 6: return "A / D / <- -> : Move";
+            case 7: return "W / Up        : Rotate";
+            case 8: return "X / Down      : Drop faster";
+            case 9: return "Q             : Quit";
             case NextTitleRow: return "NEXT";
             default: return "";
         }
@@ -186,6 +186,12 @@ void Renderer::drawStartScreen(const HighScores& scores) const {
 
     std::cout << "TETRIS - Nhom 05\n\n";
     printHighScores(scores);
+        std::cout << "\nHOW TO PLAY:\n";
+    std::cout << "  A - Move Left\n";
+    std::cout << "  D - Move Right\n";
+    std::cout << "  X - Move Down\n";
+    std::cout << "  W - Rotate\n";
+    std::cout << "  Fill a full row to clear it and score!\n";
     std::cout << "\nPress any key to start..." << std::flush;
 }
 
