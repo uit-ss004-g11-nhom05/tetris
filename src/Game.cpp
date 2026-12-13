@@ -1,6 +1,7 @@
 #include "Game.h"
 
 #include "Block.h"
+#include "Audio.h"
 
 #include <cctype>
 #include <chrono>
@@ -10,6 +11,7 @@
 #include <memory>
 #include <string>
 #include <thread>
+#include <cstring>
 
 using namespace std;
 
@@ -82,19 +84,34 @@ bool Game::spawnBlock() {
 void Game::handleInput(char key) {
     const char (*shape)[BlockSize] = currentBlock->getShape();
 
-    if (key == 'a' && board.isValidPlacement(shape, x - 1, y))
+    if (key == 'a' && board.isValidPlacement(shape, x - 1, y)) {
         --x;
-    if (key == 'd' && board.isValidPlacement(shape, x + 1, y))
+        Audio::playMove();
+    }
+
+    if (key == 'd' && board.isValidPlacement(shape, x + 1, y)) {
         ++x;
+        Audio::playMove();
+    }
+
     if (key == 'x' && board.isValidPlacement(shape, x, y + 1))
-        ++y;
-    if (key == 'w')
+        ++y; // rơi nhanh không kêu, tránh ồn khi giữ phím
+
+    if (key == 'w') {
+        char before[BlockSize][BlockSize];
+        std::memcpy(before, shape, sizeof(before));
+
         currentBlock->rotate(board, x, y);
+
+        if (std::memcmp(before, currentBlock->getShape(), sizeof(before)) != 0)
+            Audio::playRotate();
+    }
 }
 
 bool Game::showStartScreen() {
     highScores.load();
     renderer.drawStartScreen(highScores);
+    Audio::playStart();
     while (true) {
         const int key = getch();
 
@@ -197,9 +214,13 @@ void Game::play() {
                 const int linesRemoved = board.removeLines();
                 stats.addClearedLines(linesRemoved);
 
+                if (linesRemoved > 0)
+                    Audio::playClearLine();
+
                 if (!spawnBlock()) {
                     // block out: khối mới không còn chỗ -> ẩn nó đi, chỉ hiện đống gạch
                     renderer.draw(board, *currentBlock, x, -BlockSize, *nextBlock, stats);
+                    Audio::playGameOver();
                     this_thread::sleep_for(chrono::milliseconds(800));
                     gameOver = true;
                     return;
