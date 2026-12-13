@@ -3,14 +3,15 @@
 Đồ án cuối kỳ môn **Kỹ năng nghề nghiệp** (SS004.G11.CN1.CNTT), Trường Đại học Công nghệ Thông tin – ĐHQG TP.HCM (UIT).
 
 ## Game controls
+Các phím điều khiển bằng chữ cái không phân biệt chữ hoa và chữ thường.
 
 | Phím | Chức năng |
 |---|---|
-| `a` | Di chuyển sang trái |
-| `d` | Di chuyển sang phải |
-| `x` | Di chuyển xuống nhanh |
-| `w` | Xoay khối 90° theo chiều kim đồng hồ |
-| `q` | Thoát game |
+| `A` / `←` | Di chuyển sang trái |
+| `D` / `→` | Di chuyển sang phải |
+| `X` / `↓` | Di chuyển xuống nhanh |
+| `W` / `↑` | Xoay khối 90° theo chiều kim đồng hồ |
+| `Q` | Thoát game |
 
 ## Tính điểm và level
 
