@@ -126,7 +126,7 @@ namespace {
     }
 
     void printHighScores(const HighScores& scores) {
-        std::cout << "HIGH SCORES\n";
+        std::cout << "HIGH SCORES:\n";
 
         if (scores.getEntries().empty()) {
             std::cout << "  No scores yet\n";
@@ -186,11 +186,11 @@ void Renderer::drawStartScreen(const HighScores& scores) const {
 
     std::cout << "TETRIS - Nhom 05\n\n";
     printHighScores(scores);
-        std::cout << "\nHOW TO PLAY:\n";
+    std::cout << "\nHOW TO PLAY:\n";
     std::cout << "  A - Move Left\n";
     std::cout << "  D - Move Right\n";
-    std::cout << "  X - Move Down\n";
-    std::cout << "  W - Rotate\n";
+    std::cout << "  X - Drop Faster\n";
+    std::cout << "  W - Rotate\n\n";
     std::cout << "  Fill a full row to clear it and score!\n";
 
     std::cout << "\n------------------------\n"
