@@ -2,6 +2,7 @@
 
 #include "Block.h"
 
+#include <cctype>
 #include <chrono>
 #include <conio.h>
 #include <cstdlib>
@@ -167,7 +168,7 @@ void Game::play() {
     while (true) {
         while (kbhit()) { // đọc hết phím đang chờ.
 
-            const char key = getch();
+            const char key = static_cast<char>(tolower(static_cast<unsigned char>(getch())));
 
             if (key == 'q')
                 return;
