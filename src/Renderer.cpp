@@ -186,7 +186,7 @@ void Renderer::drawStartScreen(const HighScores& scores) const {
 
     std::cout << "TETRIS - Nhom 05\n\n";
     printHighScores(scores);
-        std::cout << "\nHOW TO PLAY:\n";
+    std::cout << "\nHOW TO PLAY:\n";
     std::cout << "  A - Move Left\n";
     std::cout << "  D - Move Right\n";
     std::cout << "  X - Move Down\n";
