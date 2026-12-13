@@ -65,6 +65,7 @@ namespace {
             case 7: return "W / Up        : Rotate";
             case 8: return "X / Down      : Drop faster";
             case 9: return "Q             : Quit";
+            case 10: return "P         : Pause";
             case NextTitleRow: return "NEXT";
             default: return "";
         }
