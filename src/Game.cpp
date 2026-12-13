@@ -91,10 +91,17 @@ void Game::handleInput(char key) {
         currentBlock->rotate(board, x, y);
 }
 
-void Game::showStartScreen() {
+bool Game::showStartScreen() {
     highScores.load();
     renderer.drawStartScreen(highScores);
-    getch();
+    while (true) {
+        const int key = getch();
+
+        if (key == '\r' || key =='p' || key == 'P')
+            return true;
+        if (key == 'q' || key == 'Q')
+            return false;
+    }
 }
 
 // Hiện điểm khi kết thúc ván; lọt top 5 thì hỏi tên và lưu vào highscore.txt.
@@ -130,7 +137,8 @@ void Game::reset() {
 }
 
 void Game::run() {
-    showStartScreen();
+    if (!showStartScreen())
+        return;
 
     while (true) {
         gameOver = false;

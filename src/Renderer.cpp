@@ -192,7 +192,10 @@ void Renderer::drawStartScreen(const HighScores& scores) const {
     std::cout << "  X - Move Down\n";
     std::cout << "  W - Rotate\n";
     std::cout << "  Fill a full row to clear it and score!\n";
-    std::cout << "\nPress any key to start..." << std::flush;
+
+    std::cout << "\n------------------------\n"
+        << "  [P] Play   [Q] Quit\n"
+        << "------------------------\n" << std::flush;
 }
 
 void Renderer::drawGameOver(int score, bool newHighScore) const {
