@@ -22,6 +22,8 @@ private:
 
     void spawnBlock();
     void handleInput(char key);
+    int getGhostY() const;
+    void hardDrop();
     void showStartScreen();
     void showResults();
     void play();

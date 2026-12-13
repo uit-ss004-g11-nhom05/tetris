@@ -146,7 +146,7 @@ namespace {
 }
 
 void Renderer::draw(const Board& board, const Block& block, int x, int y,
-                    const Block& next, const GameStats& stats) const {
+                    const Block& next, const GameStats& stats, int ghostY) const {
     char screen[H][W];
 
     for (int i = 0; i < H; ++i)
@@ -155,7 +155,18 @@ void Renderer::draw(const Board& board, const Block& block, int x, int y,
 
     const char (*shape)[BlockSize] = block.getShape();
 
-    for (int i = 0; i < BlockSize; ++i)
+    // Ghost piece
+for (int i = 0; i < BlockSize; ++i) {
+    for (int j = 0; j < BlockSize; ++j) {
+        if (shape[i][j] == ' ') continue;
+        const int row = ghostY + i;
+        const int col = x + j;
+        if (row >= 0 && row < H && col >= 0 && col < W && (screen[row][col] == '.' || screen[row][col] == ' ')) {
+            screen[row][col] = ':';
+        }
+    }
+}
+for (int i = 0; i < BlockSize; ++i)
         for (int j = 0; j < BlockSize; ++j) {
             if (shape[i][j] == ' ')
                 continue;

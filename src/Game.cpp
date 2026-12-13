@@ -87,6 +87,26 @@ void Game::handleInput(char key) {
         ++y;
     if (key == 'w')
         currentBlock->rotate(board, x, y);
+    if (key == ' ') {
+        hardDrop();
+    }    
+}
+
+int Game::getGhostY() const {
+    const char (*shape)[BlockSize] = currentBlock->getShape();
+    int ghostY = y;
+    while (board.isValidPlacement(shape, x, ghostY + 1)) {
+        ++ghostY;
+    }
+    return ghostY;
+}
+
+void Game::hardDrop() {
+    y = getGhostY();
+    board.placeBlock(*currentBlock, x, y);
+    const int linesRemoved = board.removeLines();
+    stats.addClearedLines(linesRemoved);
+    spawnBlock();
 }
 
 void Game::showStartScreen() {
@@ -138,13 +158,13 @@ void Game::play() {
 
           const int key = getch();
 
-      // Phim mui ten: getch() tra ve 0 hoac 224 truoc, roi moi den ma phim
+    // Phím mũi tên: getch() trả về 0 hoặc 224 trước, rồi mới đến mã phím
       if (key == 0 || key == 224) {
         const int arrow = getch();
-        if (arrow == 75) handleInput('a'); // Trai
-        else if (arrow == 77) handleInput('d'); // Phai
+        if (arrow == 75) handleInput('a'); // Trái
+        else if (arrow == 77) handleInput('d'); // Phải
         else if (arrow == 72) handleInput('w'); // Xoay
-        else if (arrow == 80) handleInput('x'); // Roi nhanh
+        else if (arrow == 80) handleInput('x'); // Rơi nhanh
         } 
         else 
         {
@@ -182,7 +202,7 @@ void Game::play() {
         }
 
         if (needRedraw) {
-            renderer.draw(board, *currentBlock, x, y, *nextBlock, stats);
+            renderer.draw(board, *currentBlock, x, y, *nextBlock, stats, getGhostY());
             needRedraw = false;
         }
         this_thread::sleep_for(chrono::milliseconds(10));
