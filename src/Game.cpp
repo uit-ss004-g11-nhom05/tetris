@@ -98,13 +98,17 @@ void Game::handleInput(char key) {
         ++y; // rơi nhanh không kêu, tránh ồn khi giữ phím
 
     if (key == 'w') {
-        char before[BlockSize][BlockSize];
-        std::memcpy(before, shape, sizeof(before));
+    char before[BlockSize][BlockSize];
+    std::memcpy(before, shape, sizeof(before));
 
-        currentBlock->rotate(board, x, y);
+    currentBlock->rotate(board, x, y);
+
+    if (std::memcmp(before, currentBlock->getShape(), sizeof(before)) != 0)
+        Audio::playRotate();
+    }
     if (key == ' ') {
         hardDrop();
-    }    
+}
 }
 
 int Game::getGhostY() const {
@@ -124,9 +128,6 @@ void Game::hardDrop() {
     if (!spawnBlock()) {
     gameOver = true;
     return;
-
-        if (std::memcmp(before, currentBlock->getShape(), sizeof(before)) != 0)
-            Audio::playRotate();
     }
 }
 
