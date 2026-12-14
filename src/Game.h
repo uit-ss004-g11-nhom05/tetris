@@ -20,14 +20,16 @@ private:
     int x = 5;
     int y = 1;
     bool isPaused = false;
+    bool gameOver = false;
 
-    void spawnBlock();
+    bool spawnBlock(); // return true nếu spawn thành công, false nếu game over
     void handleInput(char key);
-    void showStartScreen();
+    bool showStartScreen();
     void showResults();
     void play();
     void togglePause();
     void showPauseScreen();
+    void reset();
 
 public:
     void run();

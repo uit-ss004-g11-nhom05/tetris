@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 #include <windows.h>
+#include <conio.h>
 
 namespace {
     constexpr int PanelGap = 3;
@@ -60,10 +61,10 @@ namespace {
             case 2:  return "LEVEL : " + std::to_string(stats.getLevel());
             case 3:  return "LINES : " + std::to_string(stats.getTotalLines());
             case 5:  return "CONTROLS";
-            case 6: return "A / D / <- -> : Move";
-            case 7: return "W / Up        : Rotate";
-            case 8: return "X / Down      : Drop faster";
-            case 9: return "Q             : Quit";
+            case 6:  return "A / D : Move";
+            case 7:  return "W     : Rotate";
+            case 8:  return "X     : Drop faster";
+            case 9:  return "Q     : Quit";
             case NextTitleRow: return "NEXT";
             default: return "";
         }
@@ -94,14 +95,10 @@ namespace {
     void print(const Frame& frame) {
         HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE);
 
-        static SHORT top = -1;
-        if (top < 0) {
-            clearScreen(); // bỏ màn hình bắt đầu (bảng điểm) trước khi vào ván
-            CONSOLE_SCREEN_BUFFER_INFO info;
-            GetConsoleScreenBufferInfo(console, &info);
-            top = info.dwCursorPosition.Y;
-            std::cout << std::string(H, '\n') << std::flush; // chừa chỗ cho bàn chơi (đẩy con trỏ xuống cùng)
-        }
+        // màn hình luôn được xoá trước ván (ván đầu: frame phủ kín vùng bàn chơi,
+        // ván chơi lại: askRestart() đã cls) nên bàn chơi luôn bắt đầu từ dòng 0.
+        constexpr SHORT top = 0;
+
         constexpr int RowWidth = W * 2 + PanelGap + PanelWidth;
         std::vector<CHAR_INFO> buffer;
 
@@ -120,14 +117,16 @@ namespace {
         const SHORT bottom = static_cast<SHORT>(top + H - 1);
         SMALL_RECT region{0, top, RowWidth - 1, bottom};
         const COORD bufferSize{RowWidth, H};
-        const COORD bufferStart{0, 0};       // lấy dữ liệu từ ô đầu tiên
+        const COORD bufferStart{0, 0}; // lấy dữ liệu từ ô đầu tiên
 
-        // paste back buffer -> console screen buffer
+        // back buffer -> console screen buffer
         WriteConsoleOutputA(console, buffer.data(), bufferSize, bufferStart, &region);
+
+        SetConsoleCursorPosition(console, COORD{0, H});
     }
 
     void printHighScores(const HighScores& scores) {
-        std::cout << "HIGH SCORES\n";
+        std::cout << "HIGH SCORES:\n";
 
         if (scores.getEntries().empty()) {
             std::cout << "  No scores yet\n";
@@ -187,19 +186,22 @@ void Renderer::drawStartScreen(const HighScores& scores) const {
 
     std::cout << "TETRIS - Nhom 05\n\n";
     printHighScores(scores);
-        std::cout << "\nHOW TO PLAY:\n";
+    std::cout << "\nHOW TO PLAY:\n";
     std::cout << "  A - Move Left\n";
     std::cout << "  D - Move Right\n";
-    std::cout << "  X - Move Down\n";
-    std::cout << "  W - Rotate\n";
+    std::cout << "  X - Drop Faster\n";
+    std::cout << "  W - Rotate\n\n";
     std::cout << "  Fill a full row to clear it and score!\n";
-    std::cout << "\nPress any key to start..." << std::flush;
+
+    std::cout << "\n------------------------\n"
+        << "  [P] Play   [Q] Quit\n"
+        << "------------------------\n" << std::flush;
 }
 
 void Renderer::drawGameOver(int score, bool newHighScore) const {
     clearScreen();
 
-    std::cout << "GAME OVER\n\n"
+    std::cout << "GAME OVER!\n\n"
               << "SCORE : " << score << "\n\n";
 
     if (newHighScore)
@@ -213,5 +215,21 @@ void Renderer::drawResults(const HighScores& scores, bool saved) const {
         std::cout << "Could not save to highscore.txt, this score will be lost after exit.\n\n";
 
     printHighScores(scores);
-    std::cout << "\nPress any key to exit..." << std::flush;
+}
+
+bool Renderer::askRestart() const {
+std::cout << "\n------------------------\n"
+          << "  [R] Replay   [Q] Quit\n"
+          << "------------------------\n" << std::flush;
+
+    while (true) {
+        const int key = getch();
+
+        if (key == 'r' || key == 'R') {
+            clearScreen();
+            return true;
+        }
+        if (key == 'q' || key == 'Q')
+            return false;
+    }
 }
