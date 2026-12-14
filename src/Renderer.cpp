@@ -16,7 +16,7 @@
 namespace {
     constexpr int PanelGap = 3;
     constexpr int PanelWidth = 20;
-    constexpr int NextTitleRow = 11;
+    constexpr int NextTitleRow = 12;
 
     constexpr WORD TextColor = FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_BLUE;
 
@@ -66,6 +66,7 @@ namespace {
             case 8:  return "X     : Drop faster";
             case 9:  return "Space: Hard Drop";
             case 10:  return "Q     : Quit";
+            case 11: return "P    : Pause";
             case NextTitleRow: return "NEXT";
             default: return "";
         }
