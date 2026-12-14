@@ -241,7 +241,7 @@ void Game::play() {
 
                 if (!spawnBlock()) {
                     // block out: khối mới không còn chỗ -> ẩn nó đi, chỉ hiện đống gạch
-                    renderer.draw(board, *currentBlock, x, -BlockSize, *nextBlock, stats);
+                    renderer.draw(board, *currentBlock, x, -BlockSize, *nextBlock, stats, -BlockSize);
                     Audio::playGameOver();
                     this_thread::sleep_for(chrono::milliseconds(800));
                     gameOver = true;
