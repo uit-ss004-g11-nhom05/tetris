@@ -19,14 +19,16 @@ private:
     std::unique_ptr<Block> nextBlock;
     int x = 5;
     int y = 1;
+    bool gameOver = false;
 
-    void spawnBlock();
+    bool spawnBlock(); // return true nếu spawn thành công, false nếu game over
     void handleInput(char key);
     int getGhostY() const;
     void hardDrop();
-    void showStartScreen();
+    bool showStartScreen();
     void showResults();
     void play();
+    void reset();
 
 public:
     void run();

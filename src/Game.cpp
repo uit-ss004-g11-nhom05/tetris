@@ -1,7 +1,9 @@
 #include "Game.h"
 
 #include "Block.h"
+#include "Audio.h"
 
+#include <cctype>
 #include <chrono>
 #include <conio.h>
 #include <cstdlib>
@@ -9,6 +11,7 @@
 #include <memory>
 #include <string>
 #include <thread>
+#include <cstring>
 
 using namespace std;
 
@@ -65,7 +68,7 @@ namespace {
 }
 
 // Khối tiếp theo được chuẩn bị sẵn để hiển thị ở ô NEXT.
-void Game::spawnBlock() {
+bool Game::spawnBlock() {
     if (!nextBlock)
         nextBlock = createRandomBlock();
 
@@ -74,18 +77,30 @@ void Game::spawnBlock() {
 
     x = 5;
     y = 1;
+
+    return board.isValidPlacement(currentBlock->getShape(), x, y);
 }
 
 void Game::handleInput(char key) {
     const char (*shape)[BlockSize] = currentBlock->getShape();
 
-    if (key == 'a' && board.isValidPlacement(shape, x - 1, y))
+    if (key == 'a' && board.isValidPlacement(shape, x - 1, y)) {
         --x;
-    if (key == 'd' && board.isValidPlacement(shape, x + 1, y))
+        Audio::playMove();
+    }
+
+    if (key == 'd' && board.isValidPlacement(shape, x + 1, y)) {
         ++x;
+        Audio::playMove();
+    }
+
     if (key == 'x' && board.isValidPlacement(shape, x, y + 1))
-        ++y;
-    if (key == 'w')
+        ++y; // rơi nhanh không kêu, tránh ồn khi giữ phím
+
+    if (key == 'w') {
+        char before[BlockSize][BlockSize];
+        std::memcpy(before, shape, sizeof(before));
+
         currentBlock->rotate(board, x, y);
     if (key == ' ') {
         hardDrop();
@@ -109,13 +124,24 @@ void Game::hardDrop() {
     if (!spawnBlock()) {
     gameOver = true;
     return;
+
+        if (std::memcmp(before, currentBlock->getShape(), sizeof(before)) != 0)
+            Audio::playRotate();
     }
 }
 
-void Game::showStartScreen() {
+bool Game::showStartScreen() {
     highScores.load();
     renderer.drawStartScreen(highScores);
-    getch();
+    Audio::playStart();
+    while (true) {
+        const int key = getch();
+
+        if (key == '\r' || key =='p' || key == 'P')
+            return true;
+        if (key == 'q' || key == 'Q')
+            return false;
+    }
 }
 
 // Hiện điểm khi kết thúc ván; lọt top 5 thì hỏi tên và lưu vào highscore.txt.
@@ -139,19 +165,41 @@ void Game::showResults() {
     }
 
     renderer.drawResults(highScores, saved);
-    getch();
+}
+
+void Game::reset() {
+    board.reset();
+    stats.reset();
+    currentBlock.reset();
+    nextBlock.reset();
+    x = 5;
+    y = 1;
 }
 
 void Game::run() {
-    showStartScreen();
-    play();
-    showResults();
+    if (!showStartScreen())
+        return;
+
+    while (true) {
+        gameOver = false;
+        play();
+
+        if (!gameOver) // thoát giữa ván bằng 'q'
+            break;
+
+        showResults();
+
+        if (!renderer.askRestart()) // R?
+            break;
+
+        reset(); // reset board + stats
+    }
 }
 
 void Game::play() {
     using clock = chrono::steady_clock;
 
-    spawnBlock();
+    spawnBlock(); // bàn trống nên luôn spawn được
 
     auto lastDrop = clock::now();
     bool needRedraw = true;
@@ -159,22 +207,12 @@ void Game::play() {
     while (true) {
         while (kbhit()) { // đọc hết phím đang chờ.
 
-          const int key = getch();
+            const char key = static_cast<char>(tolower(static_cast<unsigned char>(getch())));
 
-    // Phím mũi tên: getch() trả về 0 hoặc 224 trước, rồi mới đến mã phím
-      if (key == 0 || key == 224) {
-        const int arrow = getch();
-        if (arrow == 75) handleInput('a'); // Trái
-        else if (arrow == 77) handleInput('d'); // Phải
-        else if (arrow == 72) handleInput('w'); // Xoay
-        else if (arrow == 80) handleInput('x'); // Rơi nhanh
-        } 
-        else 
-        {
-        if (key == 'q') 
-        return;
-        handleInput(static_cast<char>(key));
-        }
+            if (key == 'q')
+                return;
+
+            handleInput(key);
             needRedraw = true;
         }
 
@@ -198,7 +236,17 @@ void Game::play() {
                 const int linesRemoved = board.removeLines();
                 stats.addClearedLines(linesRemoved);
 
-                spawnBlock();
+                if (linesRemoved > 0)
+                    Audio::playClearLine();
+
+                if (!spawnBlock()) {
+                    // block out: khối mới không còn chỗ -> ẩn nó đi, chỉ hiện đống gạch
+                    renderer.draw(board, *currentBlock, x, -BlockSize, *nextBlock, stats);
+                    Audio::playGameOver();
+                    this_thread::sleep_for(chrono::milliseconds(800));
+                    gameOver = true;
+                    return;
+                }
             }
 
             needRedraw = true;

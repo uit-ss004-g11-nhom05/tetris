@@ -18,6 +18,8 @@ tetris/
 │   ├── GameStats.cpp
 │   ├── HighScores.h
 │   ├── HighScores.cpp
+│   ├── Audio.h
+│   ├── Audio.cpp
 │   ├── Game.h
 │   ├── Game.cpp
 │   └── main.cpp
@@ -40,6 +42,8 @@ tetris/
 | `GameStats.cpp` | Cài đặt quy tắc tính điểm, lên level và tốc độ rơi. |
 | `HighScores.h` | Khai báo lớp `HighScores` và `ScoreEntry` (tên, điểm). |
 | `HighScores.cpp` | Đọc, sắp xếp, cắt top 5 và ghi điểm cao vào `highscore.txt`. |
+| `Audio.h` | Khai báo lớp `Audio` với các hàm tĩnh phát âm thanh theo sự kiện game. |
+| `Audio.cpp` | Cài đặt âm thanh bằng `Beep()`, phát trên luồng riêng để không chặn game. |
 | `Game.h` | Khai báo lớp `Game`, quản lý trạng thái và các thao tác điều phối gameplay. |
 | `Game.cpp` | Cài đặt factory tạo khối, xử lý đầu vào và vòng lặp gameplay. |
 
@@ -47,9 +51,11 @@ tetris/
 
 Chương trình chạy trên **Windows**: `Renderer.cpp` sử dụng `<windows.h>` để ghi khung hình lên console bằng `WriteConsoleOutputA`, trong khi `Game.cpp` sử dụng `<conio.h>` để đọc phím không chặn (`kbhit()`, `getch()`).
 
+`Audio.cpp` dùng `Beep()` và `CreateThread` của `<windows.h>`. Trên nền tảng khác, các hàm `Audio` không làm gì.
+
 ## 2. Module Design
 
-Chương trình được tổ chức thành sáu module chính: `Block`, `Board`, `Renderer`, `GameStats`, `HighScores` và `Game`.
+Chương trình được tổ chức thành bảy module chính: `Block`, `Board`, `Renderer`, `GameStats`, `HighScores`, `Audio` và `Game`.
 
 ### 2.1. Block Module
 
@@ -108,6 +114,7 @@ Các chức năng chính:
 - Đặt khối xuống bàn chơi, đưa khối tiếp theo vào chơi và tạo ngẫu nhiên khối tiếp theo mới.
 - Gọi `Renderer` để cập nhật khung hình.
 - Trước khi chơi: đọc `highscore.txt` và hiện màn hình mở đầu. Khi kết thúc ván: nếu điểm lọt top 5 thì hỏi tên, lưu lại rồi hiện bảng điểm cao.
+- Gọi `Audio` khi khối di chuyển hoặc xoay, ăn hàng, game over và khi hiện màn hình mở đầu (chưa có phím tắt tiếng).
 
 Factory function `createBlock()` được đặt trong anonymous namespace của `Game.cpp`, giới hạn phạm vi sử dụng trong file này. Hàm trả về `OBlock` cho loại khối O và `Block` cho các loại còn lại.
 
@@ -128,6 +135,14 @@ Lưu top 5 điểm cao vào file `highscore.txt` cạnh file chạy, mỗi dòng
 - File chưa tồn tại thì danh sách rỗng, không báo lỗi; dòng sai định dạng hoặc điểm ≤ 0 bị bỏ qua.
 - Danh sách luôn sắp xếp giảm dần, bằng điểm thì người đạt trước đứng trên, chỉ giữ 5 người.
 - Tên được cắt khoảng trắng hai đầu, tối đa 12 ký tự, để trống thì ghi `Player`.
+
+### 2.7. Audio Module
+
+Phát âm thanh cho game bằng `Beep()` của Windows, không dùng thư viện ngoài.
+
+- `Beep()` là hàm chặn nên mỗi âm phát trên một luồng riêng (`CreateThread`), không làm đứng vòng lặp game.
+- Âm di chuyển và xoay bị bỏ qua nếu đang có âm khác phát, tránh dồn âm khi giữ phím. Âm ăn hàng, game over và start luôn phát.
+- Tần số lấy từ [bảng tần số](https://en.wikipedia.org/wiki/Piano_key_frequencies).
 
 ## 3. Class Responsibilities
 
@@ -187,9 +202,9 @@ Lớp điều phối gameplay.
 | `currentBlock` | Con trỏ sở hữu độc quyền đến khối hiện tại. |
 | `x`, `y` | Tọa độ của khối hiện tại. |
 | `spawnBlock()` | Tạo khối mới và đặt về vị trí khởi tạo. |
-| `handleInput()` | Xử lý thao tác điều khiển của người chơi. |
+| `handleInput()` | Xử lý thao tác điều khiển của người chơi, phát âm khi khối thật sự di chuyển hoặc đổi hình. |
 | `highScores` | Bảng điểm cao đọc từ `highscore.txt`. |
-| `showStartScreen()` | Đọc file điểm cao, hiện màn hình mở đầu và chờ một phím. |
+| `showStartScreen()` | Đọc file điểm cao, hiện màn hình mở đầu, phát âm mở đầu và chờ một phím. |
 | `showResults()` | Hiện điểm cuối ván, hỏi tên nếu lọt top 5, lưu file và hiện bảng điểm cao. |
 | `play()` | Vòng lặp gameplay: đọc hết phím đang chờ mỗi 10 ms, cho khối rơi theo `getDropDelay()` và chỉ vẽ lại khi có thay đổi. Bấm `q` để kết thúc. |
 | `run()` | Thực thi màn hình mở đầu, vòng lặp gameplay và màn hình kết thúc. |
@@ -217,6 +232,18 @@ Lớp lưu và đọc top điểm cao.
 | `qualifies(score)` | Điểm > 0 và chưa đủ 5 người hoặc cao hơn người cuối bảng (`const`). |
 | `add(name, score)` | Chèn đúng thứ hạng, chuẩn hoá tên và giữ tối đa 5 người. |
 | `getEntries()` | Trả về danh sách hiện tại (`const`). |
+
+### 3.8. Audio
+
+Lớp chỉ gồm hàm tĩnh, không có trạng thái.
+
+| Member | Description |
+|---|---|
+| `playMove()` | Khối di chuyển trái/phải (`A` / `D`). |
+| `playRotate()` | Khối đổi hình khi xoay (`W`). |
+| `playClearLine()` | Ăn được ít nhất một hàng. |
+| `playGameOver()` | Khối mới không còn chỗ spawn. |
+| `playStart()` | Hiện màn hình mở đầu. |
 
 ## 4. Class Diagram
 
@@ -286,6 +313,14 @@ classDiagram
         +getEntries() const
     }
 
+    class Audio {
+        +playMove()$ void
+        +playRotate()$ void
+        +playClearLine()$ void
+        +playGameOver()$ void
+        +playStart()$ void
+    }
+
     Block <|-- OBlock
     Game *-- Board : owns
     Game *-- Renderer : owns
@@ -300,6 +335,7 @@ classDiagram
     Renderer ..> Block : reads shape
     Renderer ..> GameStats : reads stats
     Renderer ..> HighScores : reads entries
+    Game ..> Audio : uses
 ```
 
 ### Relationships
@@ -315,6 +351,7 @@ classDiagram
 - **Dependency:** `Board` sử dụng `Block` khi đặt khối lên bàn chơi.
 - **Dependency:** `Block` sử dụng `Board` để kiểm tra vị trí sau khi xoay.
 - **Dependency:** `Renderer` đọc trạng thái `Board`, hình dạng `Block` và `GameStats` để dựng khung hình.
+- **Dependency:** `Game` gọi `Audio` để phát âm thanh theo sự kiện.
 
 ## 5. OOP Principles
 
