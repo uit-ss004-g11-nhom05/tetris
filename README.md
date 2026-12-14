@@ -46,11 +46,11 @@ Theo dõi công việc và tiến độ dự án tại [GitHub Projects](https:/
 
 | STT | Họ và tên | MSSV | Vai trò |
 |---|---|---|---|
-| 1 | Nguyễn Lâm Thanh Quý | 26730127 | Trưởng nhóm: điều phối, quản lý GitHub Projects, review code, tổng hợp và nộp bài |
-| 2 | Dương Thanh Quý | 23730041 | Lập trình chính phần lõi game |
-| 3 | Lưu Khoa Học | 26730102 | Lập trình chính phần lõi game, quản lý kho Git |
-| 4 | Lê Thị Len | 26730110 | Lập trình tính năng phụ (âm thanh), trình bày LaTeX trên Overleaf |
-| 5 | Đinh Quốc Trung | 22730100 | Lập trình tính năng phụ (High Score), soạn hợp đồng nhóm |
+| 1 | Nguyễn Lâm Thanh Quý | 26730127 |  |
+| 2 | Dương Thanh Quý | 23730041 |  |
+| 3 | Lưu Khoa Học | 26730102 |  |
+| 4 | Lê Thị Len | 26730110 |  |
+| 5 | Đinh Quốc Trung | 22730100 |  |
 
 ## Quy tắc làm việc nhóm
 
