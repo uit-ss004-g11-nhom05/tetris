@@ -47,7 +47,7 @@ Theo dõi công việc và tiến độ dự án tại [GitHub Projects](https:/
 | STT | Họ và tên | MSSV | Vai trò |
 |---|---|---|---|
 | 1 | Nguyễn Lâm Thanh Quý | 26730127 |  |
-| 2 | Dương Thanh Quý | 23730041 |  |
+| 2 | Dương Thanh Quí | 23730041 |  |
 | 3 | Lưu Khoa Học | 26730102 |  |
 | 4 | Lê Thị Len | 26730110 |  |
 | 5 | Đinh Quốc Trung | 22730100 |  |
