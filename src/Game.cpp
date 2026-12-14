@@ -106,7 +106,10 @@ void Game::hardDrop() {
     board.placeBlock(*currentBlock, x, y);
     const int linesRemoved = board.removeLines();
     stats.addClearedLines(linesRemoved);
-    spawnBlock();
+    if (!spawnBlock()) {
+    gameOver = true;
+    return;
+    }
 }
 
 void Game::showStartScreen() {
