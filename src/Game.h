@@ -19,12 +19,15 @@ private:
     std::unique_ptr<Block> nextBlock;
     int x = 5;
     int y = 1;
+    bool isPaused = false;
 
     void spawnBlock();
     void handleInput(char key);
     void showStartScreen();
     void showResults();
     void play();
+    void togglePause();
+    void showPauseScreen();
 
 public:
     void run();
