@@ -82,6 +82,12 @@ bool Game::spawnBlock() {
 }
 
 void Game::handleInput(char key) {
+    if (key == 'p' || key == 'P') {
+        paused = !paused;
+        return;
+    }
+    if (paused)
+        return;
     const char (*shape)[BlockSize] = currentBlock->getShape();
 
     if (key == 'a' && board.isValidPlacement(shape, x - 1, y)) {
@@ -185,6 +191,8 @@ void Game::play() {
     while (true) {
         while (kbhit()) { // đọc hết phím đang chờ.
 
+            const bool wasPaused = paused;
+
             const int key = getch();
 
             if (key == 0 || key == 224) { // mã thật nằm ở lần getch() thứ hai
@@ -202,13 +210,16 @@ void Game::play() {
                 handleInput(c);
             }
 
+            if (wasPaused && !paused)
+                lastDrop = clock::now();
+
             needRedraw = true;
         }
 
         // khối rơi sau khi hết thời gian lơ lửng theo level hiện tại.
         const auto now = clock::now();
         const auto delay = chrono::milliseconds(stats.getDropDelay());
-        if (now - lastDrop >= delay) {
+        if (!paused && now - lastDrop >= delay) {
             lastDrop += delay; // giữ chu kỳ, = now sẽ làm time drift
 
             // trong trường hợp game tạm treo vì một lý do nào đó, khi quay lại mà quá 1 nhịp: bỏ phần nợ, không rơi bù.
@@ -230,7 +241,7 @@ void Game::play() {
 
                 if (!spawnBlock()) {
                     // block out: khối mới không còn chỗ -> ẩn nó đi, chỉ hiện đống gạch
-                    renderer.draw(board, *currentBlock, x, -BlockSize, *nextBlock, stats);
+                    renderer.draw(board, *currentBlock, x, -BlockSize, *nextBlock, stats, paused);
                     Audio::playGameOver();
                     this_thread::sleep_for(chrono::milliseconds(800));
                     gameOver = true;
@@ -242,7 +253,7 @@ void Game::play() {
         }
 
         if (needRedraw) {
-            renderer.draw(board, *currentBlock, x, y, *nextBlock, stats);
+            renderer.draw(board, *currentBlock, x, y, *nextBlock, stats, paused);
             needRedraw = false;
         }
         this_thread::sleep_for(chrono::milliseconds(10));

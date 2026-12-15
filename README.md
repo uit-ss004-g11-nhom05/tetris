@@ -12,6 +12,7 @@ Các phím điều khiển bằng chữ cái không phân biệt chữ hoa và c
 | `X` / `↓` | Di chuyển xuống nhanh |
 | `W` / `↑` | Xoay khối 90° theo chiều kim đồng hồ |
 | `Q` | Thoát game |
+| `P` | Tạm dừng / tiếp tục game |
 
 ## Tính điểm và level
 
