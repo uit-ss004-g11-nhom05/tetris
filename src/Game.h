@@ -19,6 +19,7 @@ private:
     std::unique_ptr<Block> nextBlock;
     int x = 5;
     int y = 1;
+    bool paused = false;
     bool gameOver = false;
 
     bool spawnBlock(); // return true nếu spawn thành công, false nếu game over
