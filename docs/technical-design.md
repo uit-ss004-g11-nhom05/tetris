@@ -206,7 +206,7 @@ Lớp điều phối gameplay.
 | `highScores` | Bảng điểm cao đọc từ `highscore.txt`. |
 | `showStartScreen()` | Đọc file điểm cao, hiện màn hình mở đầu, phát âm mở đầu và chờ một phím. |
 | `showResults()` | Hiện điểm cuối ván, hỏi tên nếu lọt top 5, lưu file và hiện bảng điểm cao. |
-| `play()` | Vòng lặp gameplay: đọc hết phím đang chờ mỗi 10 ms, cho khối rơi theo `getDropDelay()` và chỉ vẽ lại khi có thay đổi. Bấm `q` để kết thúc. |
+| `play()` | Vòng lặp gameplay: đọc hết phím đang chờ mỗi 10 ms, cho khối rơi theo `getDropDelay()` và chỉ vẽ lại khi có thay đổi. Phím mũi tên (`getch()` trả `0` hoặc `224` rồi mới đến mã phím) được quy về `a` / `d` / `w` / `x`. Bấm `q` để kết thúc. |
 | `run()` | Thực thi màn hình mở đầu, vòng lặp gameplay và màn hình kết thúc. |
 
 ### 3.6. GameStats

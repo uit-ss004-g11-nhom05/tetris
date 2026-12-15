@@ -185,12 +185,23 @@ void Game::play() {
     while (true) {
         while (kbhit()) { // đọc hết phím đang chờ.
 
-            const char key = static_cast<char>(tolower(static_cast<unsigned char>(getch())));
+            const int key = getch();
 
-            if (key == 'q')
-                return;
+            if (key == 0 || key == 224) { // mã thật nằm ở lần getch() thứ hai
+                switch (getch()) {
+                    case 75: handleInput('a'); break; // left arrow
+                    case 77: handleInput('d'); break; // right arrow
+                    case 72: handleInput('w'); break; // up arrow
+                    case 80: handleInput('x'); break; // down arrow
+                }
+            } else {
+                const char c = static_cast<char>(tolower(key)); // nhận cả phím hoa
+                if (c == 'q')
+                    return;
 
-            handleInput(key);
+                handleInput(c);
+            }
+
             needRedraw = true;
         }
 
