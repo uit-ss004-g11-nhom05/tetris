@@ -17,4 +17,5 @@ public:
     int removeLines();
 
     char cellAt(int row, int col) const;
+    void reset();
 };
