@@ -38,6 +38,7 @@ Các phím điều khiển bằng chữ cái không phân biệt chữ hoa và c
 
 - [Thiết kế kỹ thuật](docs/technical-design.md)
 - [Hướng dẫn build](docs/build.md) (MinGW, MSVC, Linux/Wine)
+- [Quy trình làm việc nhóm](docs/quy-trinh-lam-viec.md)
 
 ## Quy trình đóng góp
 
