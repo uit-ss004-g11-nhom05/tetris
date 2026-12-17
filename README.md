@@ -1,6 +1,7 @@
 <h1 align="center">Tetris game – Nhóm 05</h1>
 
-Đồ án cuối kỳ môn **Kỹ năng nghề nghiệp** (SS004.G11.CN1.CNTT), Trường Đại học Công nghệ Thông tin – ĐHQG TP.HCM (UIT).
+- Giảng viên hướng dẫn: ThS. Nguyễn Văn Toàn
+- Đồ án cuối kỳ môn <strong>Kỹ năng nghề nghiệp</strong> (SS004.G11.CN1.CNTT), Trường Đại học Công nghệ Thông tin – ĐHQG TP.HCM (UIT)
 
 ## Game controls
 Các phím điều khiển bằng chữ cái không phân biệt chữ hoa và chữ thường.
@@ -13,6 +14,9 @@ Các phím điều khiển bằng chữ cái không phân biệt chữ hoa và c
 | `W` / `↑` | Xoay khối 90° theo chiều kim đồng hồ |
 | `Q` | Thoát game |
 | `P` | Tạm dừng / tiếp tục game |
+
+- Màn hình mở đầu: `P` hoặc `Enter` để chơi, `Q` để thoát.
+- Hết ván: `R` để chơi lại, `Q` để thoát.
 
 ## Tính điểm và level
 
@@ -47,18 +51,12 @@ Theo dõi công việc và tiến độ dự án tại [GitHub Projects](https:/
 
 ## Thành viên và vai trò
 
-| STT | Họ và tên | MSSV | Vai trò |
-|---|---|---|---|
-| 1 | Nguyễn Lâm Thanh Quý | 26730127 |  |
-| 2 | Dương Thanh Quí | 23730041 |  |
-| 3 | Lưu Khoa Học | 26730102 |  |
-| 4 | Lê Thị Len | 26730110 |  |
-| 5 | Đinh Quốc Trung | 22730100 |  |
+| STT | Họ và tên | MSSV |
+|---|---|---|
+| 1 | Nguyễn Lâm Thanh Quý | 26730127 |
+| 2 | Dương Thanh Quí | 23730041 |
+| 3 | Lưu Khoa Học | 26730102 |
+| 4 | Lê Thị Len | 26730110 |
+| 5 | Đinh Quốc Trung | 22730100 |
 
-## Quy tắc làm việc nhóm
-
-- Quyết định chung được thông qua khi có ít nhất 4/5 thành viên đồng ý.
-- Phản hồi tin nhắn quan trọng trong 12–24 giờ; báo trước ít nhất 12 tiếng nếu trễ hạn.
-- Mỗi tính năng làm trên một nhánh riêng, gộp vào `main` qua Pull Request và được ít nhất 1 thành viên khác xem lại.
-- Tiến độ công việc được theo dõi trên GitHub Projects; trao đổi và họp nhóm trên Slack.
-- Chi tiết đầy đủ xem trong hợp đồng nhóm ở báo cáo `Nhom05.pdf`.
+**Phân công và đóng góp:** Xem chi tiết tại [báo cáo](https://www.overleaf.com/project/6b221ffc3dd6d5e7826b8096/share#2573d3fb22324add0805ad660538c616fed8edf22ab0e16f).
